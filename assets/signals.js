@@ -346,6 +346,8 @@
       });
       var sw = cas.reduce(function (a, c) { return a + c.w; }, 0); if (sw < 1) cas.push({ w: 1 - sw, gammas: [] });
       var extras = d.x && $('#g-x').checked ? d.x.filter(function (x) { return x[0] > 10; }).map(function (x) { return { p: Math.min(1, x[1] / 100), E: x[0] }; }) : [];
+      // unplaced gammas (no level assignment in ENSDF): emitted independently with their per-decay intensity
+      d.g.forEach(function (l) { if (l[2] == null && l[0] > 10 && l[4] !== 'X-ray') extras.push({ p: Math.min(1, l[1] / 100), E: l[0], unplaced: true }); });
       return { cas: cas, levels: true, extras: extras };
     }
     lines.forEach(function (l) { cas.push({ w: l[1] / 100, gammas: [l[0]] }); });
@@ -375,7 +377,7 @@
     out.appendChild(el('h3', null, 'Detector Monte Carlo'));
     var geo = $('#g-geo').value === 'sphere' ? 'sphere of radius ' + o.R + ' cm' : 'cylinder ' + o.R * 2 + ' cm across × ' + o.H * 2 + ' cm tall';
     out.appendChild(el('p', null, fmt(r.events, 6) + ' decays in a ' + geo + ' of ' + GMAT[+$('#g-mat').value][0] + ' (ρ = ' + o.rho + ' g/cm³), source ' + ({ point: 'at the centre', volume: 'spread through the volume', external: 'on the axis ' + o.dist + ' cm from the face' })[o.source] + '. Something is deposited in ' + pc(totDep) + ' of decays. ' +
-      (C_.levels ? C_.cas.length + ' cascade paths from the level scheme' + ($('#g-corr').checked ? ', with γ–γ angular correlations from the level spins and multipolarities' : '') + '; conversion electrons are absorbed at the source (internal sources only); X-rays of the daughter are emitted independently with their per-decay probabilities.' : 'Each line on its own (no level information for this choice, so no summing).') +
+      (C_.levels ? C_.cas.length + ' cascade paths from the level scheme' + ($('#g-corr').checked ? ', with γ–γ angular correlations from the level spins and multipolarities' : '') + '; conversion electrons are absorbed at the source (internal sources only); X-rays of the daughter, and gammas that ENSDF could not place in the level scheme, are emitted independently with their per-decay probabilities.' : 'Each line on its own (no level information for this choice, so no summing).') +
       (sk.length ? ' Strongest sum peaks: ' + sk.map(function (s) { return fmt(+s, 5) + ' keV (' + fmt(sums[s], 3) + ' cascades per decay, ' + fmt(area(+s), 3) + ' counts per decay in the peak)'; }).join('; ') + '.' : '')));
     if (rows.length) {
       var t = el('table', 'sx-table'), h = el('tr'); ['Line (keV)', 'Full-energy peak per decay', 'Peak efficiency (per emitted gamma)'].forEach(function (q) { h.appendChild(el('th', null, q)); }); t.appendChild(h);
