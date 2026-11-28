@@ -142,7 +142,7 @@
   function tickLabel(t, log) { if (log) return '10' + sup(String(Math.round(Math.log10(t)))); var a = Math.abs(t); if (a >= 1e5 || (a < 1e-2 && a > 0)) { var e = Math.floor(Math.log10(a) + 1e-9), m = +(t / Math.pow(10, e)).toPrecision(3); if (Math.abs(m) >= 10) { m /= 10; e += 1; } return m + 'e' + e; } return String(+t.toPrecision(6)); }
 
   /* ---------------------------------------------------------------- tabs */
-  var TABS = ['gamma', 'alpha', 'an', 'beta', 'cher'], DONE = {};
+  var TABS = ['gamma', 'alpha', 'an', 'beta', 'cher', 'kin'], DONE = {};
   function showTab(t, push) {
     TABS.forEach(function (k) { $('#tab-' + k).setAttribute('aria-selected', k === t ? 'true' : 'false'); $('#panel-' + k).hidden = k !== t; });
     if (push) history.replaceState(null, '', '#' + t);
@@ -1314,6 +1314,147 @@
   }
   function cCSV() { var c = C.last; if (!c) return; var h = ['wavelength_nm', 'photons_per_nm', 'refractive_index'], cols = [c.lam, c.y, c.n]; if (c.yd) { h.push('delta_ray_photons_per_nm'); cols.push(c.yd); } if (c.det) { h.push('detected_per_nm'); cols.push(c.det); }
     download('cherenkov.csv', h, cols, ['Radioactive Signal Explorer: Cherenkov photon spectrum (Frank-Tamm)', 'Source: ' + c.srcLabel + '; medium: ' + c.label, 'Total photons in range: ' + c.total.toPrecision(5)]); }
+
+  /* ---------------------------------------------------------------- reaction kinematics */
+  var K = {}, U_MEV = 931.49410242, ME = 0.51099895;
+  function kPart(s) {
+    var t = (s || '').trim(), l = t.toLowerCase();
+    if (/^(g|gamma|γ|photon)$/.test(l)) return { name: 'γ', Z: 0, A: 0, m: 0, label: 'γ' };
+    var key = { n: '1n', p: '1H', d: '2H', t: '3H', a: '4He', alpha: '4He', 'α': '4He', h: '3He', '3he': '3He' }[l] || normName(t);
+    var i = nucInfo(key); if (!i) return null;
+    return { name: key, Z: i.Z, A: i.A, m: i.A * U_MEV + i.dm / 1000 - i.Z * ME, label: { '1n': 'n', '1H': 'p', '2H': 'd', '3H': 't', '4He': 'α' }[key] || pretty(key) };
+  }
+  INIT.kin = function () {
+    ['#k-p', '#k-t', '#k-e', '#k-d', '#k-T', '#k-x', '#k-nr', '#k-leg', '#k-dT', '#k-n'].forEach(function (id) { $(id).addEventListener('change', RUN.kin); });
+    document.querySelectorAll('input[name=k-frame], input[name=k-ad]').forEach(function (r) { r.addEventListener('change', RUN.kin); });
+    $('#k-csv').addEventListener('click', kCSV);
+    base().then(RUN.kin);
+  };
+  // known levels of the daughter: TALYS levels from the (alpha,x) data, with their population at this energy
+  function kLevels(pp, tg, ej, dt) {
+    var dl = $('#k-levels'), note = $('#k-levels-note'); dl.innerHTML = ''; note.textContent = '';
+    if (pp.name !== '4He' || !/^(1n|1H)$/.test(ej.name)) return;
+    load('data/signals/alphan/' + tg.name + '.json').then(function (d) {
+      var lv = ej.name === '1n' ? d.levels : d.p && d.p.levels, T = num('#k-T', 5); if (!lv) return;
+      var k = Math.max(0, Math.min(99, Math.round(T / 0.1) - 1)), tot = lv.reduce(function (s, L) { return s + (L.xs[k] || 0); }, 0);
+      lv.forEach(function (L) { var o = el('option'); o.value = L.Ex; o.label = fmt(L.Ex, 5) + ' keV ' + jpPretty(L.jp) + (tot > 0 ? ' — ' + fmt(100 * (L.xs[k] || 0) / tot, 2) + '% of TALYS (α,' + ej.label + ') at ' + fmt(T, 3) + ' MeV' : ''); dl.appendChild(o); });
+      note.textContent = 'Suggested levels: TALYS-1.95 levels of ' + pretty(dt.name) + ' (type or pick from the list).';
+    }, function () {});
+  }
+  function jpPretty(j) { return (j || '').replace('-', '⁻').replace('+', '⁺'); }
+  RUN.kin = function () {
+    var out = $('#k-out'), out2 = $('#k-out2'); out.innerHTML = ''; out2.innerHTML = '';
+    var leg = srcVal('k-ad') === 'leg'; $('#k-leg-wrap').hidden = !leg;
+    var pp = kPart($('#k-p').value), tg = kPart($('#k-t').value), ej = kPart($('#k-e').value), dt;
+    if (!pp || !tg || !ej || tg.m === 0) { out.appendChild(el('p', 'sx-warn', 'Unknown particle: use names like 4He, 13C, n, p, d, t, a or gamma (the target must be a nucleus).')); return; }
+    var Z4 = pp.Z + tg.Z - ej.Z, A4 = pp.A + tg.A - ej.A, dIn = $('#k-d').value.trim(), warn = [];
+    if (dIn) { dt = kPart(dIn); if (!dt) { out.appendChild(el('p', 'sx-warn', 'Unknown daughter “' + dIn + '”.')); return; } if (dt.Z !== Z4 || dt.A !== A4) warn.push('The daughter you entered does not conserve charge and nucleon number (expected Z = ' + Z4 + ', A = ' + A4 + '); its mass is used as given, so treat the result as a check of the kinematics only.'); }
+    else { if (A4 < 0 || Z4 < 0 || (A4 === 0 && Z4 !== 0)) { out.appendChild(el('p', 'sx-warn', 'No daughter conserves charge and nucleon number for this reaction.')); return; } dt = A4 === 0 ? { name: 'γ', Z: 0, A: 0, m: 0, label: 'γ' } : kPart(A4 + SYMS[Z4]); if (!dt) { out.appendChild(el('p', 'sx-warn', 'No mass data for ' + A4 + SYMS[Z4] + '.')); return; } $('#k-d').placeholder = pretty(dt.name) + ' (from conservation)'; }
+    kLevels(pp, tg, ej, dt);
+    var Ex = Math.max(0, num('#k-x', 0)) / 1000, T1 = Math.max(0, num('#k-T', 5)), cm = srcVal('k-frame') === 'cm';
+    var o = { m1: pp.m, m2: tg.m, m3: ej.m, m4: dt.m + (dt.m > 0 ? Ex : 0), T1: T1 }, r = X.kinematics(o);
+    var nm = pp.label + ' + ' + tg.label + ' → ' + ej.label + ' + ' + (dt.label || pretty(dt.name)) + (Ex > 0 ? '* (' + fmt(Ex * 1000, 5) + ' keV)' : '');
+    out.appendChild(el('h3', null, nm + ' at ' + fmt(T1, 4) + ' MeV'));
+    var qtxt = 'Q = ' + fmt(r.Q, 6) + ' MeV' + (Ex > 0 ? ' (to this excited state; ' + fmt(r.Q + Ex, 6) + ' MeV to the ground state)' : '') + (r.Q < 0 ? '; threshold ' + fmt(r.Tth, 6) + ' MeV projectile kinetic energy' : '') + '.';
+    out.appendChild(el('p', null, qtxt));
+    warn.forEach(function (w) { out.appendChild(el('p', 'sx-warn', w)); });
+    ['#k-plot1', '#k-plot2', '#k-plot3', '#k-heat3', '#k-heat4'].forEach(function (id) { $(id).parentNode.hidden = !r.open; });
+    if (!r.open) { out.appendChild(el('p', 'sx-warn', 'Below threshold: the reaction is closed at this energy.')); return; }
+    var W = X.legendreW(leg ? $('#k-leg').value.split(/[ ,;]+/).filter(Boolean).map(Number).filter(isFinite) : []);
+    $('#k-ad-note').textContent = leg ? 'Using your Legendre coefficients for the ejectile; the daughter goes opposite in the centre of mass, W(cos θ₄*) = W(−cos θ₄*).' : 'No measured or calculated angular distribution is stored for this reaction, so it is assumed isotropic in the centre of mass. Real distributions are often forward-peaked (direct reactions) or symmetric about 90° (compound nucleus); enter Legendre coefficients if you have them.';
+    var showNR = $('#k-nr').checked && r.nr, D = 180 / Math.PI, lab3 = r.lab3, lab4 = r.lab4, N = 2001;
+    // 1. kinetic energy versus angle
+    var s1 = [], a3 = [], e3 = [], a4 = [], e4 = [], n3 = [], ne3 = [], n4 = [], ne4 = [];
+    for (var i = 0; i < N; i++) {
+      var cs = 1 - 2 * i / (N - 1), th = Math.acos(cs);
+      if (cm) { a3.push(th * D); e3.push(r.T3cm); a4.push(th * D); e4.push(r.T4cm); }
+      else { var q3 = lab3(cs), q4 = lab4(-cs); a3.push(q3.th * D); e3.push(q3.T); a4.push(q4.th * D); e4.push(q4.T); }
+      if (showNR) { if (cm) { n3.push(th * D); ne3.push(r.nr.T3cm); n4.push(th * D); ne4.push(r.nr.T4cm); } else { var u3 = r.nr.lab(cs, 3), u4 = r.nr.lab(-cs, 4); n3.push(u3.th * D); ne3.push(u3.T); n4.push(u4.th * D); ne4.push(u4.T); } }
+    }
+    var c3 = color(0), c4 = color(1), aname = cm ? 'centre-of-mass angle θ* (degrees)' : 'lab angle θ (degrees)';
+    s1.push({ name: 'Ejectile (' + ej.label + ')', x: a3, y: e3, color: c3 }, { name: 'Daughter (' + (dt.label || pretty(dt.name)) + ')', x: a4, y: e4, color: c4 });
+    if (showNR) s1.push({ name: 'Ejectile, non-relativistic', x: n3, y: ne3, color: c3, dash: [5, 4], width: 1.3 }, { name: 'Daughter, non-relativistic', x: n4, y: ne4, color: c4, dash: [5, 4], width: 1.3 });
+    plot($('#k-plot1'), { series: s1, xlab: 'Emission ' + aname, xname: 'θ', ylab: 'Kinetic energy (MeV)', legend: $('#k-legend1'), xmin: 0, xmax: 180, ymin: 0, height: 300 });
+    // 2. angular distribution per steradian (normalised to one reaction)
+    var nb = 180, h3 = new Float64Array(nb), h4 = new Float64Array(nb), M = 200000, x2 = [];
+    for (i = 0; i < M; i++) {
+      var c = -1 + 2 * (i + 0.5) / M, w = W(c) * (2 / M) / 2, t3 = cm ? Math.acos(c) : lab3(c).th, t4 = cm ? Math.acos(-c) : lab4(-c).th;
+      h3[Math.min(nb - 1, Math.floor(t3 * D))] += w; h4[Math.min(nb - 1, Math.floor(t4 * D))] += w;
+    }
+    var wn = 0; for (i = 0; i < M; i++) wn += W(-1 + 2 * (i + 0.5) / M) * (2 / M) / 2;     // normalise W to unit integral
+    var y3 = [], y4 = [];
+    for (i = 0; i < nb; i++) { var dO = 2 * Math.PI * (Math.cos(i / D) - Math.cos((i + 1) / D)); x2.push(i + 0.5); y3.push(h3[i] / wn / dO); y4.push(h4[i] / wn / dO); }
+    plot($('#k-plot2'), { series: [{ name: 'Ejectile (' + ej.label + ')', x: x2, y: y3, color: c3 }, { name: 'Daughter (' + (dt.label || pretty(dt.name)) + ')', x: x2, y: y4, color: c4 }], xlab: 'Emission ' + aname, xname: 'θ', ylab: 'Probability per steradian', legend: $('#k-legend2'), xmin: 0, xmax: 180, ymin: 0, height: 260 });
+    // 3. energy distributions and 4. energy-angle maps from a Monte Carlo of the reaction
+    var Nmc = Math.max(10000, Math.min(2000000, num('#k-n', 200000) | 0)), dT1 = Math.max(0, num('#k-dT', 0)) / 1000, mc = X.kinematicsMC(o, W, Nmc, dT1);
+    var T3s = cm ? mc.T3c : mc.T3, T4s = cm ? mc.T4c : mc.T4;
+    function thArr(k) { var a = new Float64Array(mc.n); for (var j = 0; j < mc.n; j++) a[j] = cm ? (k === 3 ? Math.acos(mc.c3[j]) : Math.acos(-mc.c3[j])) * D : (k === 3 ? mc.th3[j] : mc.th4[j]) * D; return a; }
+    function hist(arr, n) { var lo = Infinity, hi = -Infinity; for (var j = 0; j < n; j++) { lo = Math.min(lo, arr[j]); hi = Math.max(hi, arr[j]); } var pad = Math.max((hi - lo) * 0.04, Math.abs(hi) * 1e-3, 1e-6); lo = Math.max(0, lo - pad); hi += pad; var nbh = 200, bw = (hi - lo) / nbh, h = new Float64Array(nbh), x = []; for (j = 0; j < n; j++) h[Math.min(nbh - 1, Math.floor((arr[j] - lo) / bw))]++; for (j = 0; j < nbh; j++) { x.push(lo + (j + 0.5) * bw); h[j] /= n * bw; } return { x: x, y: Array.from(h) }; }
+    var H3 = hist(T3s, mc.n), H4 = hist(T4s, mc.n);
+    plot($('#k-plot3'), { series: [{ name: 'Ejectile (' + ej.label + ')', x: H3.x, y: H3.y, color: c3 }, { name: 'Daughter (' + (dt.label || pretty(dt.name)) + ')', x: H4.x, y: H4.y, color: c4 }], xlab: (cm ? 'Centre-of-mass' : 'Lab') + ' kinetic energy (MeV)', xname: 'T', ylab: 'Probability per MeV', legend: $('#k-legend3'), ymin: 0, height: 260 });
+    heat($('#k-heat3'), { x: T3s, y: thArr(3), n: mc.n, title: 'Ejectile (' + ej.label + ')', xlab: (cm ? 'CM' : 'Lab') + ' kinetic energy (MeV)', ylab: (cm ? 'θ*' : 'θ') + ' (degrees)' });
+    heat($('#k-heat4'), { x: T4s, y: thArr(4), n: mc.n, title: 'Daughter (' + (dt.label || pretty(dt.name)) + ')', xlab: (cm ? 'CM' : 'Lab') + ' kinetic energy (MeV)', ylab: (cm ? 'θ*' : 'θ') + ' (degrees)' });
+    // summary
+    var tab = el('table', 'sx-table');
+    function row(a, b, c) { var tr = el('tr'); [a, b, c].forEach(function (v, k) { var td = el(k ? 'td' : 'th'); td.innerHTML = v; if (k) td.className = 'num'; tr.appendChild(td); }); tab.appendChild(tr); }
+    var hd = el('tr'); ['', 'Ejectile (' + ej.label + ')', 'Daughter (' + (dt.label || pretty(dt.name)) + ')'].forEach(function (h) { hd.appendChild(el('th', null, h)); }); tab.appendChild(hd);
+    var l3a = lab3(1), l3b = lab3(-1), l4a = lab4(1), l4b = lab4(-1);
+    function rng(f) { var lo = Infinity, hi = -Infinity; for (var j = 0; j <= 400; j++) { var v = f(1 - j / 200).T; lo = Math.min(lo, v); hi = Math.max(hi, v); } return fmt(Math.max(0, lo), 5) + ' – ' + fmt(hi, 5); }
+    row('Centre-of-mass kinetic energy (MeV)', fmt(r.T3cm, 6), fmt(r.T4cm, 6));
+    row('Speed in the CM, β*', fmt(r.beta3cm, 4), fmt(r.beta4cm, 4));
+    row('Lab kinetic energy range (MeV)', rng(lab3), rng(lab4));
+    function at0(f) { var v = [f(1), f(-1)].filter(function (q) { return q.th < 1e-6; }).map(function (q) { return fmt(Math.max(0, q.T), 5); }); return v.join(' and '); }
+    function at180(f) { var v = [f(1), f(-1)].filter(function (q) { return q.th > Math.PI - 1e-6; }).map(function (q) { return fmt(q.T, 5); }); return v.length ? v.join(' and ') : '–'; }
+    row('Lab energy emitted at 0° (MeV)', at0(lab3), at0(lab4));
+    row('Lab energy emitted at 180° (MeV)', at180(lab3), at180(lab4));
+    row('Largest lab angle', r.thmax3 != null ? fmt(r.thmax3 * D, 4) + '°' + (r.two3 ? ' (two energies per angle)' : '') : '180°', r.thmax4 != null ? fmt(r.thmax4 * D, 4) + '°' + (r.two4 ? ' (two energies per angle)' : '') : '180°');
+    function tmax(f) { var m = 0; for (var j = 0; j <= 400; j++) m = Math.max(m, f(1 - j / 200).T); return m; }
+    if (r.nr) { var R3 = tmax(lab3), R4 = tmax(lab4), N3 = tmax(function (c) { return r.nr.lab(c, 3); }), N4 = tmax(function (c) { return r.nr.lab(c, 4); });
+      row('Maximum lab energy, non-relativistic (MeV)', fmt(N3, 5) + ' (' + fmt(100 * (N3 / R3 - 1), 2) + '%)', fmt(N4, 5) + ' (' + fmt(100 * (N4 / R4 - 1), 2) + '%)'); }
+    out2.appendChild(tab);
+    out2.appendChild(el('p', null, 'Available energy in the CM: ' + fmt(r.Ecm, 6) + ' MeV (√s = ' + fmt(r.sqrts, 9) + ' MeV); CM velocity β = ' + fmt(r.beta, 4) + ', γ = ' + fmt(r.gamma, 6) + '.'));
+    var nb2 = el('p', 'sx-note'); nb2.innerHTML = 'Exact two-body kinematics with invariant mass √s = (m₁² + m₂² + 2E₁m₂)<sup>1/2</sup>, nuclear masses from AME (atomic mass minus Z electron masses) plus the excitation energy, and a Lorentz boost from the CM: E = γ(E* + βp* cos θ*), p cos θ = γ(p* cos θ* + βE*). Valid at any energy and for massless particles; the dashed curves use classical kinematics for comparison. The daughter goes opposite to the ejectile in the CM. The angular-distribution and energy plots are normalised to one reaction; the maps are a Monte Carlo of ' + fmt(mc.n, 6) + ' reactions' + (dT1 > 0 ? ' with a ' + fmt(dT1 * 1000, 4) + ' keV FWHM projectile energy spread' : '') + ', shaded on a log scale. In the lab, each energy fixes one CM angle, so for an isotropic CM distribution the lab energy spectrum is flat between its limits, relativistically as well.';
+    out2.appendChild(nb2);
+    if (!leg) out2.appendChild(el('p', 'sx-warn', 'Flag: isotropic angular distribution in the centre of mass assumed (no angular data for this reaction).'));
+    K.last = { r: r, o: o, nm: nm, W: W };
+  };
+  // energy-angle density map (log shading, one-hue sequential ramp)
+  function heat(cv, cfg) {
+    var wrap = cv.parentNode, Wd = wrap.clientWidth || 360, H = Math.max(240, Math.min(340, Wd * 0.8)), dpr = window.devicePixelRatio || 1;
+    cv.width = Wd * dpr; cv.height = H * dpr; cv.style.width = Wd + 'px'; cv.style.height = H + 'px';
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, Wd, H);
+    var L = 56, R = 10, T = 24, B = 40, pw = Wd - L - R, ph = H - T - B, ink = css('--ink'), muted = css('--muted'), line = css('--line');
+    var x0 = Infinity, x1 = -Infinity, n = cfg.n; for (var i = 0; i < n; i++) { x0 = Math.min(x0, cfg.x[i]); x1 = Math.max(x1, cfg.x[i]); }
+    var pad = Math.max((x1 - x0) * 0.05, Math.abs(x1) * 2e-3, 1e-6); x0 = Math.max(0, x0 - pad); x1 += pad;
+    var y0 = 0, y1 = 0; for (i = 0; i < n; i++) y1 = Math.max(y1, cfg.y[i]); y1 = y1 > 150 ? 180 : Math.min(180, Math.max(1, y1 * 1.08));
+    var nx = Math.max(40, Math.min(160, Math.floor(pw / 3))), ny = Math.max(40, Math.min(120, Math.floor(ph / 3))), g = new Float64Array(nx * ny), mx = 0;
+    for (i = 0; i < n; i++) { var ix = Math.floor((cfg.x[i] - x0) / (x1 - x0) * nx), iy = Math.floor(cfg.y[i] / y1 * ny); if (ix < 0 || ix >= nx || iy < 0 || iy >= ny) continue; g[iy * nx + ix]++; }
+    for (i = 0; i < g.length; i++) mx = Math.max(mx, g[i]);
+    var ramp = dark() ? ['#0f4a96', '#1b64be', '#338ced', '#6aabf1', '#b6d5f8'] : ['#cce3fd', '#84b9f3', '#338ced', '#1b64be', '#0e3d7e'];
+    function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+    var rp = ramp.map(hex);
+    function col(f) { var t = f * (rp.length - 1), k = Math.min(rp.length - 2, Math.floor(t)), u = t - k; return 'rgb(' + [0, 1, 2].map(function (q) { return Math.round(rp[k][q] + (rp[k + 1][q] - rp[k][q]) * u); }).join(',') + ')'; }
+    var lmx = Math.log10(mx || 1), lmn = Math.max(0, lmx - 4), cw = pw / nx, chh = ph / ny;
+    for (var iy = 0; iy < ny; iy++) for (var ix = 0; ix < nx; ix++) { var v = g[iy * nx + ix]; if (!v) continue; c.fillStyle = col(Math.max(0, (Math.log10(v) - lmn) / ((lmx - lmn) || 1))); c.fillRect(L + ix * cw, T + ph - (iy + 1) * chh, Math.ceil(cw), Math.ceil(chh)); }
+    c.font = '12px Roboto, sans-serif'; c.strokeStyle = line; c.fillStyle = muted; c.lineWidth = 1;
+    ticks(x0, x1, Math.max(3, Math.floor(pw / 80))).forEach(function (t) { var x = L + (t - x0) / (x1 - x0) * pw; c.textAlign = 'center'; c.fillText(tickLabel(t), x, T + ph + 15); });
+    (y1 === 180 ? [0, 30, 60, 90, 120, 150, 180] : ticks(0, y1, 5)).forEach(function (t) { var y = T + ph - t / y1 * ph; c.textAlign = 'right'; c.fillText(tickLabel(t), L - 5, y + 4); c.globalAlpha = 0.35; c.beginPath(); c.moveTo(L, y); c.lineTo(L + pw, y); c.stroke(); c.globalAlpha = 1; });
+    c.strokeStyle = muted; c.strokeRect(L + 0.5, T + 0.5, pw, ph);
+    c.fillStyle = ink; c.textAlign = 'left'; c.fillText(cfg.title, L, 15); c.textAlign = 'center'; c.fillText(cfg.xlab, L + pw / 2, H - 6);
+    c.save(); c.translate(13, T + ph / 2); c.rotate(-Math.PI / 2); c.fillText(cfg.ylab, 0, 0); c.restore();
+    // hover readout
+    var tip = wrap.querySelector('.sx-tip') || (function () { var t = el('div', 'sx-tip'); t.hidden = true; wrap.appendChild(t); return t; })();
+    cv.onmousemove = function (ev) { var b = cv.getBoundingClientRect(), mx_ = ev.clientX - b.left, my = ev.clientY - b.top, ix = Math.floor((mx_ - L) / cw), iy = Math.floor((T + ph - my) / chh);
+      if (ix < 0 || ix >= nx || iy < 0 || iy >= ny) { tip.hidden = true; return; }
+      tip.hidden = false; tip.style.left = Math.min(mx_ + 12, Wd - 170) + 'px'; tip.style.top = (my + 12) + 'px';
+      tip.textContent = 'T ' + fmt(x0 + (ix + 0.5) * (x1 - x0) / nx, 4) + ' MeV, θ ' + fmt((iy + 0.5) * y1 / ny, 3) + '°: ' + fmt(g[iy * nx + ix] / n * 100, 3) + '% of reactions'; };
+    cv.onmouseleave = function () { tip.hidden = true; };
+  }
+  function kCSV() {
+    var k = K.last; if (!k) return; var a = [], b = [], c = [], d = [], e = [];
+    for (var i = 0; i <= 180; i++) { var cs = Math.cos(i * Math.PI / 180), q3 = k.r.lab3(cs), q4 = k.r.lab4(-cs); a.push(i); b.push(q3.th * 180 / Math.PI); c.push(q3.T); d.push(q4.th * 180 / Math.PI); e.push(q4.T); }
+    download('kinematics.csv', ['theta3_cm_deg', 'theta3_lab_deg', 'T3_lab_MeV', 'theta4_lab_deg', 'T4_lab_MeV'], [a, b, c, d, e], ['Radioactive Signal Explorer: two-body kinematics (exact, relativistic)', k.nm + ', projectile ' + k.o.T1 + ' MeV', 'Q = ' + k.r.Q + ' MeV; T3_cm = ' + k.r.T3cm + ' MeV; T4_cm = ' + k.r.T4cm + ' MeV']);
+  }
 
   /* ---------------------------------------------------------------- start */
   TABS.forEach(function (t) { $('#tab-' + t).addEventListener('click', function () { showTab(t, true); }); });

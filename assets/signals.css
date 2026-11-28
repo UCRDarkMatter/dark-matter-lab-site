@@ -63,3 +63,5 @@
 
 .sx-doclink{margin:0 0 .8rem;font-size:.92rem;color:var(--muted,#555)}
 .sx-doclink a{font-weight:500}
+.sx-heat { gap: .8rem; }
+@media (max-width: 760px) { .sx-heat { grid-template-columns: 1fr; } }

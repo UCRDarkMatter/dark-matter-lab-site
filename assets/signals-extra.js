@@ -344,7 +344,57 @@
     return { x: x, y: hist, bin: bin, events: N, decaysPerEvent: cw };
   }
 
-  var api = { parseXY: parseXY, lin: lin, moller: moller, cherenkovDeltaTable: cherenkovDeltaTable, cherenkovAngles: cherenkovAngles,
+  /* ------------------------------------------------------------------ two-body reaction kinematics
+     1 + 2 -> 3 + 4, target 2 at rest, masses and energies in MeV. Exact (relativistic) throughout; the
+     non-relativistic formulas are returned alongside for comparison. W(cos theta*) is the CM angular
+     distribution of particle 3 (normalised here so that its integral over d(cos) is 2, i.e. isotropic W = 1). */
+  function kinematics(o) {
+    var m1 = o.m1, m2 = o.m2, m3 = o.m3, m4 = o.m4, T1 = o.T1;
+    var E1 = T1 + m1, p1 = Math.sqrt(Math.max(0, T1 * (T1 + 2 * m1))), s = m1 * m1 + m2 * m2 + 2 * E1 * m2, rs = Math.sqrt(s);
+    var Q = m1 + m2 - m3 - m4, Tth = Q >= 0 ? 0 : (Math.pow(m3 + m4, 2) - Math.pow(m1 + m2, 2)) / (2 * m2);
+    var r = { Q: Q, Tth: Tth, sqrts: rs, open: rs >= m3 + m4 };
+    if (!r.open) return r;
+    var lam = (s - Math.pow(m3 + m4, 2)) * (s - Math.pow(m3 - m4, 2)), ps = Math.sqrt(Math.max(0, lam)) / (2 * rs);
+    var E3s = (s + m3 * m3 - m4 * m4) / (2 * rs), E4s = (s + m4 * m4 - m3 * m3) / (2 * rs);
+    var g = (E1 + m2) / rs, b = p1 / (E1 + m2), gb = g * b;
+    r.pstar = ps; r.T3cm = E3s - m3; r.T4cm = E4s - m4; r.gamma = g; r.beta = b; r.Ecm = rs - m1 - m2;
+    r.beta3cm = ps / E3s; r.beta4cm = ps / E4s;
+    // lab quantities of particle k (3 or 4) as a function of its own CM angle
+    function lab(cs, Es, mk) {
+      var sn = Math.sqrt(Math.max(0, 1 - cs * cs)), Ek = g * (Es + b * ps * cs), pz = g * (ps * cs + b * Es), pt = ps * sn;
+      return { T: Ek - mk, th: Math.atan2(pt, pz), p: Math.hypot(pz, pt) };
+    }
+    r.lab3 = function (cs) { return lab(cs, E3s, m3); };
+    r.lab4 = function (cs) { return lab(cs, E4s, m4); };   // cs = cos(theta4*) = -cos(theta3*)
+    // maximum lab angle when the CM moves faster than the particle in the CM (inverse kinematics)
+    function maxAng(Es, mk) { var bk = ps / Es; if (b < bk * (1 - 1e-9) || mk === 0) return null; if (b <= bk * (1 + 1e-9)) return Math.PI / 2; return Math.atan(bk / (g * Math.sqrt(b * b - bk * bk))); }
+    r.two3 = m3 > 0 && b > (ps / E3s) * (1 + 1e-9); r.two4 = m4 > 0 && b > (ps / E4s) * (1 + 1e-9);
+    r.thmax3 = maxAng(E3s, m3); r.thmax4 = maxAng(E4s, m4);
+    // non-relativistic: CM kinetic energy shared by momentum balance
+    var Ecm_nr = T1 * m2 / (m1 + m2) + Q;
+    r.nr = Ecm_nr > 0 && m1 > 0 && m3 > 0 && m4 > 0 ? { T3cm: Ecm_nr * m4 / (m3 + m4), T4cm: Ecm_nr * m3 / (m3 + m4), vcm: Math.sqrt(2 * m1 * T1) / (m1 + m2),
+      lab: function (cs, which) { var mk = which === 3 ? m3 : m4, Tk = which === 3 ? Ecm_nr * m4 / (m3 + m4) : Ecm_nr * m3 / (m3 + m4), u = Math.sqrt(2 * Tk / mk), V = Math.sqrt(2 * m1 * T1) / (m1 + m2);
+        var vz = u * cs + V, vt = u * Math.sqrt(Math.max(0, 1 - cs * cs)); return { T: 0.5 * mk * (vz * vz + vt * vt), th: Math.atan2(vt, vz) }; } } : null;
+    return r;
+  }
+  // W(cos theta*) = 1 + sum a_l P_l
+  function legendreW(a) { return function (x) { var p0 = 1, p1 = x, w = 1 + (a[0] || 0) * x; for (var l = 2; l <= a.length; l++) { var p2 = ((2 * l - 1) * x * p1 - (l - 1) * p0) / l; w += (a[l - 1] || 0) * p2; p0 = p1; p1 = p2; } return Math.max(0, w); }; }
+  // Monte Carlo of the reaction: returns samples (lab and CM angle/energy of 3 and 4); dT1 = projectile FWHM (MeV)
+  function kinematicsMC(o, W, N, dT1, rnd) {
+    rnd = rnd || Math.random; var out = { th3: new Float64Array(N), T3: new Float64Array(N), th4: new Float64Array(N), T4: new Float64Array(N), c3: new Float64Array(N), w: new Float64Array(N), T3c: new Float64Array(N), T4c: new Float64Array(N) };
+    var base = kinematics(o), Wmax = 0; for (var k = 0; k <= 200; k++) Wmax = Math.max(Wmax, W(-1 + k / 100));
+    var sg = (dT1 || 0) / 2.3548, n = 0;
+    for (var i = 0; i < N; i++) {
+      var T1 = o.T1; if (sg > 0) { var u1 = rnd() || 1e-12, u2 = rnd(); T1 = Math.max(0, o.T1 + sg * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2)); }
+      var r = sg > 0 ? kinematics(Object.assign({}, o, { T1: T1 })) : base; if (!r.open) continue;
+      var cs; do { cs = 2 * rnd() - 1; } while (rnd() * Wmax > W(cs));
+      var a = r.lab3(cs), d = r.lab4(-cs);
+      out.th3[n] = a.th; out.T3[n] = a.T; out.th4[n] = d.th; out.T4[n] = d.T; out.c3[n] = cs; out.w[n] = 1; out.T3c[n] = r.T3cm; out.T4c[n] = r.T4cm; n++;
+    }
+    out.n = n; return out;
+  }
+
+  var api = { kinematics: kinematics, legendreW: legendreW, kinematicsMC: kinematicsMC, parseXY: parseXY, lin: lin, moller: moller, cherenkovDeltaTable: cherenkovDeltaTable, cherenkovAngles: cherenkovAngles,
     detectLight: detectLight, rangeTable: rangeTable, depthSpectrum: depthSpectrum, birksVisible: birksVisible, lindhard: lindhard,
     watt: watt, wattMean: wattMean, ipc: ipc, wig3j: wig3j, wig6j: wig6j, Fk: Fk, Ak: Ak, cascadeCorrelation: cascadeCorrelation,
     dopplerLine: dopplerLine, photonMC: photonMC };
