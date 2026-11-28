@@ -1,6 +1,6 @@
 """Level-resolved (alpha,n) cross sections from the NeuCBOT TALYS-1.95 datasets.
 
-    python3 tools/signals/alphan.py /tmp/talys data/signals/alphan [CASCADE/Supplemental/LevelStructureTXTs] [livechart/gammas]
+    python3 tools/signals/alphan.py /tmp/talys data/signals/alphan [CASCADE/Supplemental/LevelStructureTXTs] [livechart/gammas] [signals-data levels/]
 
 For every target isotope and alpha energy (0.1-10 MeV in 0.1 MeV steps) this reads the TALYS output:
   * Q(a,n) and the projectile/target masses (header),
@@ -97,7 +97,8 @@ def rebin(pts, de=0.1, emax=20.0):
     return [nz[0]] + [float("%.2g" % out[i]) for i in range(nz[0], nz[-1] + 1)]
 
 
-def extract(root, dest, cascade_dir=None, ensdf_dir=None):
+def extract(root, dest, cascade_dir=None, ensdf_dir=None, levels_dir=None):
+    SEP = CAS.Separation(os.path.join(os.path.dirname(ensdf_dir.rstrip("/")), "ground_states.csv") if ensdf_dir else None)
     out = {}
     for el in sorted(os.listdir(root)):
         base = os.path.join(root, el, "x", el)
@@ -161,13 +162,22 @@ def extract(root, dest, cascade_dir=None, ensdf_dir=None):
             # de-excitation through evaluated level schemes (G4RiversideCASCADE, else ENSDF adopted gammas)
             casc = {}
             for nucl, lv, chan in ((res, levels, "(a,n)"), (pres, plevels, "(a,p)"), (tname, alevels, "(a,a')")):
-                sch = CAS.load(nucl, cascade_dir, ensdf_dir) if lv else []
-                if not sch:
+                if not lv:
                     continue
-                ln, unm, used = CAS.lines_from_feeding(sch, lv, len(GRID))
+                sch = CAS.load(nucl, cascade_dir, ensdf_dir)
+                tl = {L: v[0] * 1000 for L, v in lev.get(nucl, {}).items()}
+                tt = {}
+                for (nn_, li, lf, eg), arr in gam.items():
+                    if nn_ == nucl:
+                        tt[(li, lf)] = tt.get((li, lf), 0.0) + sum(arr)
+                fb = CAS.from_talys(nucl, tl, tt) if tt else None
+                if not sch and not fb:
+                    continue
+                ln, unm, used, meta = CAS.lines_from_feeding(sch, lv, len(GRID), sep=SEP.get(nucl), fallback=fb, info=CAS.LevelInfo(levels_dir, nucl))
                 exc = [sum(L["xs"][k] for L in lv if L["Ex"] > 0) for k in range(len(GRID))]
                 fr = max([unm[k] / exc[k] for k in range(len(GRID)) if exc[k] > 1e-3 * (max(exc) or 1)] or [0])
-                casc[nucl] = {"channel": chan, "src": " + ".join(sorted(used)), "lines": ln[:40], "unmatched": round(fr, 4)}
+                casc[nucl] = {"channel": chan, "src": " + ".join(sorted(used)), "lines": ln[:40], "unmatched": round(fr, 4),
+                              "provenance": meta["provenance"], "particle": meta["particle"], "weisskopf": meta["weisskopf"]}
             spec = []
             for E in GRID:                                   # TALYS neutron spectra, sparse: [first bin index, values...]
                 p = os.path.join(base, iso, "NSpectra", "nspec%07.3f.tot" % E)
@@ -231,4 +241,4 @@ def extract(root, dest, cascade_dir=None, ensdf_dir=None):
 
 if __name__ == "__main__":
     # optional: G4RiversideCASCADE Supplemental/LevelStructureTXTs and LiveChart gammas/ (ENSDF adopted gammas)
-    extract(sys.argv[1], sys.argv[2], *(sys.argv[3:5]))
+    extract(sys.argv[1], sys.argv[2], *(sys.argv[3:6]))

@@ -37,7 +37,11 @@ def main(out):
             want.add("%d%s" % (a, sym[z + 1].lower()))
         if re.search(r"EC|B\+", modes) and z - 1 in sym:
             want.add("%d%s" % (a, sym[z - 1].lower()))
-    print(len(want), "daughters", flush=True)
+    # also every nucleus left excited by an alpha reaction, for the (alpha,x) de-excitation cascades
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gamma"))
+    from fetch_livechart import ALPHA_RESIDUALS
+    want |= set(ALPHA_RESIDUALS)
+    print(len(want), "nuclides", flush=True)
     for i, nm in enumerate(sorted(want)):
         p = os.path.join(d, nm + ".csv")
         if not os.path.exists(p):
