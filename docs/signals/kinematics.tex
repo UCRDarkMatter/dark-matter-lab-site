@@ -1,0 +1,210 @@
+\input{preamble}
+\title{Two-Body Reaction Kinematics:\\ Invariants, Boosts, Jacobians and Energy Distributions}
+\author{UCR Dark Matter Lab --- notes for graduate students}
+\date{\today}
+\begin{document}
+\maketitle
+\seriesnote
+
+\begin{abstract}
+Almost every radiogenic background starts with a two-body reaction or decay: an $(\alpha,n)$ reaction in a detector material, elastic scattering of a neutron off a nucleus, a gamma ray knocking a neutron out of deuterium. The reaction kinematics fix the energies and angles of everything that comes out, and so set the shape of the neutron spectrum, the recoil-energy spectrum and the angular distribution a detector sees. This note derives two-body kinematics exactly, in a form valid from keV to GeV and for massless particles. It covers the threshold, the centre-of-mass energies, the Lorentz boost to the laboratory, the maximum lab angle and the double-valued energies of inverse kinematics, the Jacobians that carry angular distributions between frames, and the lab energy distribution, which is flat for an isotropic centre-of-mass distribution. It ends with the non-relativistic limit, the size of the relativistic corrections, and how the Reaction kinematics tab of the Signal Explorer computes its plots.
+\end{abstract}
+\tableofcontents
+
+\section{Setting up the problem}
+We write the reaction as
+\begin{equation}
+1 + 2 \to 3 + 4, \qquad\text{e.g.}\qquad \alpha + {}^{13}\mathrm{C} \to n + {}^{16}\mathrm{O},
+\end{equation}
+with the target 2 at rest in the laboratory and the projectile 1 incident along $z$ with kinetic energy $T_1$. We call 3 the ejectile and 4 the daughter (or residual). We use units with $c = 1$, so masses, energies and momenta are all in MeV.
+
+\paragraph{Masses.} The kinematics need the rest masses of the four particles as they leave the reaction. For a nucleus left in an excited state, the excitation energy $E_x$ is part of its rest mass, $m_4 = m_4^{\text{g.s.}} + E_x$. Mass tables (AME2020) give atomic masses; the nuclear mass is
+\begin{equation}
+m_\text{nuc} = A\,u + \Delta - Z m_e + B_e(Z),
+\end{equation}
+where $\Delta$ is the tabulated mass excess, $u = \SI{931.49410242}{MeV}$ and $B_e$ is the total electron binding energy (at most a few hundred keV for the heaviest atoms; it cancels between both sides and is neglected). For reactions that conserve charge, using atomic masses throughout gives the same $Q$ value because the electron masses cancel. Using nuclear masses also gives the right kinematics for bare projectiles such as protons and alphas.
+
+\paragraph{The $Q$ value.}
+\begin{equation}
+Q = m_1 + m_2 - m_3 - m_4 .
+\end{equation}
+$Q>0$ is exothermic: the reaction proceeds at any projectile energy (subject to Coulomb barriers, which affect the cross section, not the kinematics). $Q<0$ is endothermic: there is a threshold. For \nuc{13}{C}$(\alpha,n)$\nuc{16}{O} to the ground state, $Q = \SI{2.2156}{MeV}$. To the \SI{6.130}{MeV} $3^-$ state it is $Q = \SI{-3.914}{MeV}$.
+
+\section{Invariants and the centre-of-mass frame}
+The four-momenta are $P_i = (E_i, \vec p_i)$ with $E_i^2 - p_i^2 = m_i^2$. The invariant mass of the system,
+\begin{equation}
+s = (P_1 + P_2)^2 = m_1^2 + m_2^2 + 2 E_1 m_2,\qquad E_1 = T_1 + m_1,
+\label{eq:s}
+\end{equation}
+is the same in every frame. In the centre-of-mass (CM) frame the total momentum vanishes and the total energy is $\sqrt{s}$.
+
+\subsection{Threshold}
+The reaction is possible only if $\sqrt{s} \ge m_3 + m_4$, i.e.
+\begin{equation}
+T_1^\text{th} = \frac{(m_3+m_4)^2 - (m_1+m_2)^2}{2m_2} = -Q\,\frac{m_1+m_2+m_3+m_4}{2m_2}.
+\label{eq:thr}
+\end{equation}
+The non-relativistic threshold is $-Q(m_1+m_2)/m_2$. The two agree to order $Q/m$: for \nuc{2}{H}$(\gamma,n)p$ the exact threshold is \SI{2.2259}{MeV}, \SI{1.3}{keV} above $|Q| = \SI{2.2246}{MeV}$, because the photon must also give the deuteron some recoil.
+
+\subsection{Energies and momenta in the CM}
+Energy and momentum conservation in the CM fix the energies of the two outgoing particles completely---a two-body final state has no free energy variable:
+\begin{equation}
+E_3^* = \frac{s + m_3^2 - m_4^2}{2\sqrt{s}},\qquad E_4^* = \frac{s + m_4^2 - m_3^2}{2\sqrt{s}},\qquad
+p^* = \frac{\lambda^{1/2}(s, m_3^2, m_4^2)}{2\sqrt{s}},
+\label{eq:cm}
+\end{equation}
+with the triangle function $\lambda(a,b,c) = a^2 + b^2 + c^2 - 2ab - 2bc - 2ca$. The speeds in the CM are $\beta_3^* = p^*/E_3^*$ and $\beta_4^* = p^*/E_4^*$. The CM itself moves along $z$ with
+\begin{equation}
+\beta = \frac{p_1}{E_1 + m_2},\qquad \gamma = \frac{E_1 + m_2}{\sqrt{s}} .
+\end{equation}
+For \nuc{13}{C}$(\alpha,n)$ at \SI{5.3}{MeV}: $\sqrt{s} - m_1 - m_2 = \SI{4.052}{MeV}$ is the kinetic energy available in the CM. The neutron carries $T_3^* = \SI{5.895}{MeV}$ and the \nuc{16}{O} carries $T_4^* = \SI{0.373}{MeV}$ ($Q$ is added to the available energy and shared in inverse proportion to the masses). The CM moves at $\beta = 0.0126$.
+
+\begin{keyidea}[Two-body means one energy per CM angle]
+In the CM, the ejectile has one energy at every angle. Everything in the lab---the spread of neutron energies, the angular dependence, the energy--angle correlation---comes from the boost of this single momentum sphere.
+\end{keyidea}
+
+\section{The boost to the laboratory}
+Let $\theta^*$ be the ejectile's angle to the beam in the CM. A Lorentz boost with velocity $\beta$ along $z$ gives the lab energy and momentum components:
+\begin{equation}
+E_3 = \gamma\big(E_3^* + \beta p^* \cos\theta^*\big),\qquad
+p_3\cos\theta_3 = \gamma\big(p^*\cos\theta^* + \beta E_3^*\big),\qquad
+p_3\sin\theta_3 = p^*\sin\theta^* .
+\label{eq:boost}
+\end{equation}
+The daughter goes the opposite way in the CM, $\theta_4^* = \pi - \theta^*$, and obeys the same equations with $E_4^*$. Dividing the last two gives the angle relation
+\begin{equation}
+\tan\theta_3 = \frac{\sin\theta^*}{\gamma\big(\cos\theta^* + \beta/\beta_3^*\big)} .
+\label{eq:tan}
+\end{equation}
+Everything depends on the ratio $\rho = \beta/\beta_3^*$ of the CM speed to the particle's speed in the CM. (In the non-relativistic limit this is the familiar $\rho = V_\text{cm}/u^*$, and $\gamma \to 1$.)
+
+\begin{figure}[h]
+\centering\includegraphics[width=\linewidth]{fig/k_curves.pdf}
+\caption{Lab kinetic energy against lab angle. Left: \nuc{13}{C}$(\alpha,n)$\nuc{16}{O} at \SI{5.3}{MeV} ($\rho<1$ for the neutron: one energy per angle, from \SI{7.29}{MeV} at \ang{0} to \SI{4.65}{MeV} at \ang{180}; $\rho>1$ for \nuc{16}{O}: two energies per angle up to \ang{34.3}). Dashed: classical kinematics, indistinguishable here. Right: inverse kinematics, \nuc{12}{C} at \SI{120}{MeV} on a proton target. The \nuc{12}{C} stays within \ang{4.82} and the recoil proton within \ang{90}.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{Maximum angle and double-valued energies}
+If $\rho \le 1$ the particle can go in any lab direction, and each lab angle corresponds to one CM angle and one energy. If $\rho > 1$ the CM moves faster than the particle moves within it; the momentum sphere is boosted entirely forward. The particle is then confined to a forward cone with
+\begin{equation}
+\tan\theta_\text{max} = \frac{\beta_3^*}{\gamma\sqrt{\beta^2 - \beta_3^{*2}}},
+\label{eq:thmax}
+\end{equation}
+and each lab angle inside the cone corresponds to two CM angles and two energies (\cref{fig:curves}, right). For elastic scattering of a heavy projectile on a lighter target, this gives the well-known $\sin\theta_\text{max} = m_2/m_1$, which holds exactly even relativistically. For \nuc{12}{C} on protons, $\theta_\text{max} = \ang{4.8164}$. For the \nuc{16}{O} recoil from \nuc{13}{C}$(\alpha,n)$, $\theta_\text{max} = \ang{34.32}$. The boundary case $\rho = 1$ gives a maximum of exactly \ang{90} with one energy per angle: the recoil proton in \nuc{12}{C}$+p$, or either proton in $pp$ elastic scattering.
+
+\subsection{Energy at a given lab angle}
+Eliminating $\theta^*$ from \cref{eq:boost} gives a quadratic for the lab momentum at fixed lab angle. With $E_\text{tot} = E_1 + m_2$ and $M^2 = s + m_3^2 - m_4^2$:
+\begin{equation}
+p_3 = \frac{M^2 p_1\cos\theta_3 \pm E_\text{tot}\sqrt{M^4 - 4m_3^2\big(E_\text{tot}^2 - p_1^2\cos^2\theta_3\big)}}{2\big(E_\text{tot}^2 - p_1^2\cos^2\theta_3\big)} .
+\label{eq:p3}
+\end{equation}
+Only the $+$ root is physical when $\rho<1$. Both roots are physical inside the cone when $\rho>1$. This is the form to use when a detector at fixed angle measures the ejectile energy, e.g.\ for a neutron time-of-flight measurement.
+
+\section{Angular distributions and Jacobians}
+Reaction models and measurements usually give the angular distribution in the CM. We write it as
+\begin{equation}
+\frac{\dd N}{\dd\Omega^*} = \frac{W(\cos\theta^*)}{4\pi},\qquad \frac{1}{2}\int_{-1}^{1} W(x)\,\dd x = 1 ,
+\end{equation}
+so isotropy is $W = 1$. A Legendre series $W = 1 + \sum_l a_l P_l(\cos\theta^*)$ is the natural general form: compound-nucleus reactions give distributions symmetric about \ang{90} (even $l$ only), while direct reactions are forward-peaked (odd terms too).
+
+To go to the lab we need the Jacobian. Using $p_3\sin\theta_3 = p^*\sin\theta^*$ and differentiating \cref{eq:boost},
+\begin{equation}
+\boxed{\;\frac{\dd\Omega_3}{\dd\Omega^*} = \frac{\dd\cos\theta_3}{\dd\cos\theta^*} = \frac{\gamma\,p^{*2}\big(p^* + \beta E_3^*\cos\theta^*\big)}{p_3^{\,3}}\;}
+\label{eq:jac}
+\end{equation}
+so that $\dd N/\dd\Omega_3 = (\dd N/\dd\Omega^*)\,|\dd\Omega^*/\dd\Omega_3|$. When $\rho > 1$, the lab distribution at a given angle is the sum over both branches. The Jacobian diverges at $\theta_\text{max}$, where $\dd\cos\theta_3/\dd\cos\theta^* = 0$: particles pile up at the edge of the cone, an effect called kinematic focusing. In the non-relativistic limit \cref{eq:jac} reduces to the textbook result $\dd\Omega^*/\dd\Omega = (1 + \rho^2 + 2\rho\cos\theta^*)^{3/2}/|1 + \rho\cos\theta^*|$.
+
+\begin{pitfall}[Isotropic in the CM is not isotropic in the lab]
+Even a perfectly isotropic CM distribution is forward-peaked in the lab, by an amount set by $\rho$. For \nuc{13}{C}$(\alpha,n)$ at \SI{5.3}{MeV} the effect on the neutron is small ($\rho = 0.11$). It is total for the recoiling \nuc{16}{O}, which never goes beyond \ang{34}.
+\end{pitfall}
+
+\section{The lab energy distribution}
+The lab energy depends on the CM angle only through $\cos\theta^*$, and linearly:
+\begin{equation}
+T_3 = \gamma\big(E_3^* + \beta p^*\cos\theta^*\big) - m_3,\qquad \frac{\dd T_3}{\dd\cos\theta^*} = \gamma\beta p^* .
+\end{equation}
+The derivative is a constant, so the energy distribution is the CM angular distribution, rescaled:
+\begin{equation}
+\boxed{\;\frac{\dd N}{\dd T_3} = \frac{W\big(\cos\theta^*(T_3)\big)}{2\gamma\beta p^*},\qquad T_3^\pm = \gamma\big(E_3^* \pm \beta p^*\big) - m_3\;}
+\label{eq:box}
+\end{equation}
+For an isotropic CM distribution the lab energy spectrum is a flat box between $T_3^-$ and $T_3^+$. This is exact: no non-relativistic approximation is involved. Its width $2\gamma\beta p^*$ is \SI{2.65}{MeV} for the \nuc{13}{C}$(\alpha,n)$ neutron at \SI{5.3}{MeV}. A forward-peaked distribution tilts the box toward high energies, and a spread of projectile energies rounds its edges (\cref{fig:box}). The same holds for the daughter.
+
+\begin{figure}[h]
+\centering\includegraphics[width=0.55\linewidth]{fig/k_box.pdf}
+\caption{Lab energy distribution of the neutron from \nuc{13}{C}$(\alpha,n)$\nuc{16}{O} (ground state) at \SI{5.3}{MeV}: isotropic in the CM (flat box), forward-peaked ($a_1 = 0.6$, tilted box), and isotropic with a \SI{300}{keV} FWHM spread of alpha energies (rounded edges). Computed with the page's code.}
+\label{fig:box}
+\end{figure}
+
+\begin{keyidea}[Why a neutron line from a fixed-energy reaction is a box]
+Every level of the residual nucleus gives the ejectile its own box. A thick-target $(\alpha,n)$ spectrum is a superposition of these boxes over the alpha energies along the slowing-down path and over the final states. That is how the $(\alpha,n)$ tab builds its spectra (see the $(\alpha,n)$ note, section on lab kinematics).
+\end{keyidea}
+
+\section{Relativistic and non-relativistic kinematics}
+The classical treatment replaces \cref{eq:s,eq:cm,eq:boost} by Galilean velocity addition: the CM moves at $V = \sqrt{2m_1T_1}/(m_1+m_2)$. The kinetic energy available in the CM, $T_1 m_2/(m_1+m_2) + Q$, is shared as $T_3^* = E\,m_4/(m_3+m_4)$, and lab velocities are $\vec v_3 = \vec u^* + \vec V$. It fails in two ways:
+\begin{itemize}
+\item kinetic energies become comparable to masses: corrections are of order $T/2m$. That is \SI{0.3}{\percent} for a \SI{5}{MeV} neutron and tens of percent at hundreds of MeV;
+\item massless particles have no classical description: photons in $(\gamma,n)$ or radiative capture need \cref{eq:boost} with $m=0$, where it reduces to the Doppler formula $E_3 = \gamma E_3^*(1 + \beta\cos\theta^*)$.
+\end{itemize}
+The size of the error depends on what you compare. The maximum lab energy, at \ang{0}, is nearly the same in both treatments, because both conserve energy. Energies at large angles and opening angles show the difference most clearly. For $pp$ elastic scattering at \SI{1}{GeV}, the two protons emerge at \ang{38.9} each for symmetric scattering, an opening angle of \ang{77.9} instead of the classical \ang{90} (exactly, $\tan\theta_3\tan\theta_4 = 1/\gamma^2$). \Cref{fig:rel} shows the error in the neutron energy at \ang{90} for \nuc{13}{C}$(\alpha,n)$.
+
+\begin{figure}[h]
+\centering\includegraphics[width=0.5\linewidth]{fig/k_rel.pdf}
+\caption{Relative error of classical kinematics for the neutron emitted at \ang{90} in the lab from \nuc{13}{C}$(\alpha,n)$\nuc{16}{O}, against alpha energy. It grows roughly as $T/2m$: \SI{0.04}{\percent} at \SI{6}{MeV}, \SI{0.6}{\percent} at \SI{100}{MeV}.}
+\label{fig:rel}
+\end{figure}
+
+\section{Spread in the projectile energy}
+A beam has an energy spread, and a projectile slowing down in a target has a range of energies. The lab distributions are then averages over the projectile energy:
+\begin{equation}
+\frac{\dd N}{\dd T_3\,\dd\Omega_3} = \int \dd T_1\, g(T_1)\,\frac{\dd N}{\dd T_3\,\dd\Omega_3}\bigg|_{T_1} .
+\end{equation}
+Each projectile energy gives a sharp curve in the energy--angle plane (\cref{eq:boost}). The spread turns the curve into a band. In the CM frame, the outgoing energies depend only on $T_1$, so the CM energy spectrum is the image of $g$ under $T_1 \mapsto T_3^*(T_1)$.
+
+\paragraph{How the tab computes this.} All the distributions above are deterministic integrals, so the tab evaluates them by quadrature rather than by random sampling. It takes a fine grid of 3000 CM angles, each weighted by $W(\cos\theta^*)\,\dd\cos\theta^*/2$, and, if there is a spread, 61 projectile energies across $\pm3\sigma$ of a Gaussian. Each grid cell is mapped through \cref{eq:boost}. Its weight is spread over the energy interval the cell covers ($\gamma\beta p^*\,\Delta\cos\theta^*$ in the lab, from \cref{eq:box}), so the binned spectrum is the exact integral with no sampling noise. A Monte Carlo would give the same answer with statistical fluctuations. It would only become the better tool if the kinematics were coupled to processes with many correlated random variables, such as multiple scattering in a detector.
+
+\section{What the Reaction kinematics tab shows}
+For a projectile, a target at rest, an ejectile and a daughter (from conservation of charge and nucleon number if left blank), at a given projectile energy and daughter excitation energy, the tab shows:
+\begin{enumerate}
+\item kinetic energy against emission angle for the ejectile and the daughter, in the lab or the CM, with both branches where they are double-valued and the classical result dashed;
+\item the angular distribution per steradian, including the Jacobian \cref{eq:jac} in the lab;
+\item the kinetic-energy distributions (\cref{eq:box}, folded with any projectile energy spread);
+\item maps of emission angle against kinetic energy for each particle, shaded on a log scale;
+\item a summary: $Q$, threshold, CM energies and speeds, lab energy ranges, energies at \ang{0} and \ang{180}, maximum lab angles, and the classical maximum energies for comparison.
+\end{enumerate}
+\begin{pitfall}[Angular distributions are assumed, not computed]
+The tab stores no angular distributions: unless you enter Legendre coefficients, it assumes isotropy in the CM and says so. For compound-nucleus reactions at low energy this is often a fair first approximation. For direct reactions, elastic scattering and anything at high energy it is not; take $W$ from data (EXFOR), from TALYS (\code{outangle y}, \code{fileangle}), or from a DWBA calculation.
+\end{pitfall}
+
+\section{Exercises}
+\begin{exercise}[A]
+Show that \cref{eq:thr} reduces to the non-relativistic threshold $-Q(m_1+m_2)/m_2$ to first order in $Q/m$. Compute both for \nuc{7}{Li}$(p,n)$\nuc{7}{Be} ($Q = \SI{-1.644}{MeV}$) and compare with the measured threshold of \SI{1.880}{MeV}.
+\end{exercise}
+\begin{exercise}[A]
+Derive \cref{eq:jac} from \cref{eq:boost}. Check that it reduces to the non-relativistic formula, and that it vanishes at $\theta_\text{max}$ when $\rho>1$.
+\end{exercise}
+\begin{exercise}[A]
+Show that for elastic scattering ($m_3 = m_1$, $m_4 = m_2$) with $m_1 > m_2$, \cref{eq:thmax} gives $\sin\theta_\text{max} = m_2/m_1$ exactly, at any energy.
+\end{exercise}
+\begin{exercise}[A]
+For symmetric $pp$ elastic scattering, show that $\tan\theta_3\tan\theta_4 = 1/\gamma^2$, where $\gamma$ is the CM Lorentz factor, and evaluate the opening angle at \SI{1}{GeV}.
+\end{exercise}
+\begin{exercise}[P]
+A neutron of energy $E_n$ scatters elastically off \nuc{40}{Ar}, isotropically in the CM. Use \cref{eq:box} for the daughter to show that the nuclear-recoil spectrum is flat from 0 to $4 m_n m_\text{Ar} E_n/(m_n + m_\text{Ar})^2$. Check against the tab, then repeat with a forward-peaked distribution.
+\end{exercise}
+\begin{exercise}[P]
+Use the tab to find the energy of neutrons from \nuc{13}{C}$(\alpha,n)$ at \ang{90} for alpha energies of 1 to \SI{8}{MeV}, to the ground state and to the \SI{6.049}{MeV} state of \nuc{16}{O}. Which final state can make neutrons above \SI{6}{MeV}?
+\end{exercise}
+\begin{exercise}[R]
+In \nuc{9}{Be}$(\alpha,n)$\nuc{12}{C} the \nuc{12}{C} \SI{4.44}{MeV} state decays in flight, so the \SI{4.44}{MeV} gamma is Doppler-broadened. Estimate the broadening from the \nuc{12}{C} recoil velocities using \cref{eq:boost}. How does it compare with the resolution of a LaBr$_3$ detector?
+\end{exercise}
+
+\begin{thebibliography}{9}
+\bibitem{byckling} E.~Byckling and K.~Kajantie, \emph{Particle Kinematics} (Wiley, 1973).
+\bibitem{hagedorn} R.~Hagedorn, \emph{Relativistic Kinematics} (Benjamin, 1963).
+\bibitem{pdg} Particle Data Group, ``Kinematics'', in R.~L. Workman \emph{et al.}, Prog.\ Theor.\ Exp.\ Phys.\ \textbf{2022}, 083C01 (and updates).
+\bibitem{krane} K.~S. Krane, \emph{Introductory Nuclear Physics} (Wiley, 1988), ch.~11.
+\bibitem{marion} J.~B. Marion and F.~C. Young, \emph{Nuclear Reaction Analysis: Graphs and Tables} (North-Holland, 1968).
+\bibitem{ame} M.~Wang \emph{et al.}, ``The AME 2020 atomic mass evaluation (II)'', Chin.\ Phys.\ C \textbf{45}, 030003 (2021).
+\end{thebibliography}
+\end{document}
