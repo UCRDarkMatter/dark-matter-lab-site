@@ -379,22 +379,33 @@
   }
   // W(cos theta*) = 1 + sum a_l P_l
   function legendreW(a) { return function (x) { var p0 = 1, p1 = x, w = 1 + (a[0] || 0) * x; for (var l = 2; l <= a.length; l++) { var p2 = ((2 * l - 1) * x * p1 - (l - 1) * p0) / l; w += (a[l - 1] || 0) * p2; p0 = p1; p1 = p2; } return Math.max(0, w); }; }
-  // Monte Carlo of the reaction: returns samples (lab and CM angle/energy of 3 and 4); dT1 = projectile FWHM (MeV)
-  function kinematicsMC(o, W, N, dT1, rnd) {
-    rnd = rnd || Math.random; var out = { th3: new Float64Array(N), T3: new Float64Array(N), th4: new Float64Array(N), T4: new Float64Array(N), c3: new Float64Array(N), w: new Float64Array(N), T3c: new Float64Array(N), T4c: new Float64Array(N) };
-    var base = kinematics(o), Wmax = 0; for (var k = 0; k <= 200; k++) Wmax = Math.max(Wmax, W(-1 + k / 100));
-    var sg = (dT1 || 0) / 2.3548, n = 0;
-    for (var i = 0; i < N; i++) {
-      var T1 = o.T1; if (sg > 0) { var u1 = rnd() || 1e-12, u2 = rnd(); T1 = Math.max(0, o.T1 + sg * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2)); }
-      var r = sg > 0 ? kinematics(Object.assign({}, o, { T1: T1 })) : base; if (!r.open) continue;
-      var cs; do { cs = 2 * rnd() - 1; } while (rnd() * Wmax > W(cs));
-      var a = r.lab3(cs), d = r.lab4(-cs);
-      out.th3[n] = a.th; out.T3[n] = a.T; out.th4[n] = d.th; out.T4[n] = d.T; out.c3[n] = cs; out.w[n] = 1; out.T3c[n] = r.T3cm; out.T4c[n] = r.T4cm; n++;
-    }
+  // Deterministic quadrature of the reaction: weighted points (T, theta) of particles 3 and 4 in the lab and the CM,
+  // on a grid of nc CM angles (weights W(cos) dcos / 2, normalised) times nb projectile energies (Gaussian of FWHM dT1).
+  function kinematicsGrid(o, W, dT1, nc, nbeam) {
+    nc = nc || 3000; var sg = (dT1 || 0) / 2.3548, beams = [];
+    if (sg > 0) { nbeam = nbeam || 61; for (var j = 0; j < nbeam; j++) { var z = -3 + 6 * j / (nbeam - 1); beams.push([Math.max(0, o.T1 + z * sg), Math.exp(-0.5 * z * z)]); } }
+    else beams.push([o.T1, 1]);
+    var cw = [], cs = [], wt = 0;
+    for (var k = 0; k < nc; k++) { var c = -1 + 2 * (k + 0.5) / nc; cs.push(c); cw.push(W(c)); }
+    var N = nc * beams.length, out = { n: 0, w: new Float64Array(N), T3: new Float64Array(N), th3: new Float64Array(N), T4: new Float64Array(N), th4: new Float64Array(N),
+      T3c: new Float64Array(N), T4c: new Float64Array(N), c3: new Float64Array(N), d3: new Float64Array(N), d4: new Float64Array(N), d3c: new Float64Array(N), d4c: new Float64Array(N) }, n = 0;
+    var dTb = beams.length > 1 ? beams[1][0] - beams[0][0] : 0;
+    beams.forEach(function (bm) {
+      var r = kinematics(Object.assign({}, o, { T1: bm[0] })); if (!r.open) return;
+      // widths in energy of each grid cell: dT/dcos = gamma beta p* in the lab (exact); CM energies move only with T1
+      var wl = r.gamma * r.beta * r.pstar * 2 / nc, r2 = dTb ? kinematics(Object.assign({}, o, { T1: bm[0] + dTb })) : null;
+      var w3c = r2 && r2.open ? Math.abs(r2.T3cm - r.T3cm) : 0, w4c = r2 && r2.open ? Math.abs(r2.T4cm - r.T4cm) : 0;
+      for (var k = 0; k < nc; k++) {
+        var w = bm[1] * cw[k]; if (!(w > 0)) continue;
+        var a = r.lab3(cs[k]), d = r.lab4(-cs[k]);
+        out.w[n] = w; out.T3[n] = a.T; out.th3[n] = a.th; out.T4[n] = d.T; out.th4[n] = d.th; out.T3c[n] = r.T3cm; out.T4c[n] = r.T4cm; out.c3[n] = cs[k]; out.d3[n] = out.d4[n] = wl; out.d3c[n] = w3c; out.d4c[n] = w4c; wt += w; n++;
+      }
+    });
+    for (var i = 0; i < n; i++) out.w[i] /= wt || 1;
     out.n = n; return out;
   }
 
-  var api = { kinematics: kinematics, legendreW: legendreW, kinematicsMC: kinematicsMC, parseXY: parseXY, lin: lin, moller: moller, cherenkovDeltaTable: cherenkovDeltaTable, cherenkovAngles: cherenkovAngles,
+  var api = { kinematics: kinematics, legendreW: legendreW, kinematicsGrid: kinematicsGrid, parseXY: parseXY, lin: lin, moller: moller, cherenkovDeltaTable: cherenkovDeltaTable, cherenkovAngles: cherenkovAngles,
     detectLight: detectLight, rangeTable: rangeTable, depthSpectrum: depthSpectrum, birksVisible: birksVisible, lindhard: lindhard,
     watt: watt, wattMean: wattMean, ipc: ipc, wig3j: wig3j, wig6j: wig6j, Fk: Fk, Ak: Ak, cascadeCorrelation: cascadeCorrelation,
     dopplerLine: dopplerLine, photonMC: photonMC };

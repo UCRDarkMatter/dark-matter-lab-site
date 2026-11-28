@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono&family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261128k">
-<link rel="stylesheet" href="assets/signals.css?v=20261128k">
+<link rel="stylesheet" href="assets/style.css?v=20261128l">
+<link rel="stylesheet" href="assets/signals.css?v=20261128l">
 </head>
 <body>
-<script src="assets/site.js?v=20261128k"></script><!-- writes the header, menu and footer -->
+<script src="assets/site.js?v=20261128l"></script><!-- writes the header, menu and footer -->
 <main id="main">
   <div class="wrap page-title">
     <h1>Radioactive Signal Explorer <span class="beta">beta</span></h1>
@@ -388,9 +388,9 @@
             <label class="sx-field" id="k-leg-wrap" hidden>a<sub>1</sub>, a<sub>2</sub>, … <input type="text" id="k-leg" value="0, 0.5" spellcheck="false"></label>
             <p class="sx-note" id="k-ad-note"></p>
           </fieldset>
-          <fieldset><legend>Monte Carlo (energy–angle maps)</legend>
-            <div class="sx-grid2"><label>Projectile energy spread, FWHM (keV) <input type="number" id="k-dT" value="0" min="0" step="any"></label>
-            <label>Reactions simulated <input type="number" id="k-n" value="200000" min="10000" max="2000000" step="10000"></label></div>
+          <fieldset><legend>Projectile energy spread</legend>
+            <label class="sx-field">FWHM <span class="sx-unit"><input type="number" id="k-dT" value="0" min="0" step="any"> keV</span></label>
+            <p class="sx-note">Gaussian spread of the projectile energy (beam resolution, or straggling in a thin target). Zero gives the sharp kinematic curves.</p>
           </fieldset>
           <div class="sx-actions"><button type="button" class="sx-btn" id="k-csv">Download CSV</button></div>
         </form>
@@ -496,10 +496,10 @@
     </aside>
   </div>
 </main>
-<script src="assets/signals-physics.js?v=20261128k"></script>
-<script src="assets/signals-extra.js?v=20261128k"></script>
-<script src="assets/signals-exchange.js?v=20261128k"></script>
-<script src="assets/signals-code.js?v=20261128k"></script>
-<script src="assets/signals.js?v=20261128k"></script>
+<script src="assets/signals-physics.js?v=20261128l"></script>
+<script src="assets/signals-extra.js?v=20261128l"></script>
+<script src="assets/signals-exchange.js?v=20261128l"></script>
+<script src="assets/signals-code.js?v=20261128l"></script>
+<script src="assets/signals.js?v=20261128l"></script>
 </body>
 </html>

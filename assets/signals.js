@@ -1325,7 +1325,7 @@
     return { name: key, Z: i.Z, A: i.A, m: i.A * U_MEV + i.dm / 1000 - i.Z * ME, label: { '1n': 'n', '1H': 'p', '2H': 'd', '3H': 't', '4He': 'α' }[key] || pretty(key) };
   }
   INIT.kin = function () {
-    ['#k-p', '#k-t', '#k-e', '#k-d', '#k-T', '#k-x', '#k-nr', '#k-leg', '#k-dT', '#k-n'].forEach(function (id) { $(id).addEventListener('change', RUN.kin); });
+    ['#k-p', '#k-t', '#k-e', '#k-d', '#k-T', '#k-x', '#k-nr', '#k-leg', '#k-dT'].forEach(function (id) { $(id).addEventListener('change', RUN.kin); });
     document.querySelectorAll('input[name=k-frame], input[name=k-ad]').forEach(function (r) { r.addEventListener('change', RUN.kin); });
     $('#k-csv').addEventListener('click', kCSV);
     base().then(RUN.kin);
@@ -1385,15 +1385,26 @@
     var y3 = [], y4 = [];
     for (i = 0; i < nb; i++) { var dO = 2 * Math.PI * (Math.cos(i / D) - Math.cos((i + 1) / D)); x2.push(i + 0.5); y3.push(h3[i] / wn / dO); y4.push(h4[i] / wn / dO); }
     plot($('#k-plot2'), { series: [{ name: 'Ejectile (' + ej.label + ')', x: x2, y: y3, color: c3 }, { name: 'Daughter (' + (dt.label || pretty(dt.name)) + ')', x: x2, y: y4, color: c4 }], xlab: 'Emission ' + aname, xname: 'θ', ylab: 'Probability per steradian', legend: $('#k-legend2'), xmin: 0, xmax: 180, ymin: 0, height: 260 });
-    // 3. energy distributions and 4. energy-angle maps from a Monte Carlo of the reaction
-    var Nmc = Math.max(10000, Math.min(2000000, num('#k-n', 200000) | 0)), dT1 = Math.max(0, num('#k-dT', 0)) / 1000, mc = X.kinematicsMC(o, W, Nmc, dT1);
-    var T3s = cm ? mc.T3c : mc.T3, T4s = cm ? mc.T4c : mc.T4;
-    function thArr(k) { var a = new Float64Array(mc.n); for (var j = 0; j < mc.n; j++) a[j] = cm ? (k === 3 ? Math.acos(mc.c3[j]) : Math.acos(-mc.c3[j])) * D : (k === 3 ? mc.th3[j] : mc.th4[j]) * D; return a; }
-    function hist(arr, n) { var lo = Infinity, hi = -Infinity; for (var j = 0; j < n; j++) { lo = Math.min(lo, arr[j]); hi = Math.max(hi, arr[j]); } var pad = Math.max((hi - lo) * 0.04, Math.abs(hi) * 1e-3, 1e-6); lo = Math.max(0, lo - pad); hi += pad; var nbh = 200, bw = (hi - lo) / nbh, h = new Float64Array(nbh), x = []; for (j = 0; j < n; j++) h[Math.min(nbh - 1, Math.floor((arr[j] - lo) / bw))]++; for (j = 0; j < nbh; j++) { x.push(lo + (j + 0.5) * bw); h[j] /= n * bw; } return { x: x, y: Array.from(h) }; }
-    var H3 = hist(T3s, mc.n), H4 = hist(T4s, mc.n);
+    // 3. energy distributions and 4. energy-angle maps: deterministic quadrature over CM angle and projectile energy
+    var dT1 = Math.max(0, num('#k-dT', 0)) / 1000, gq = X.kinematicsGrid(o, W, dT1, 3000, 61);
+    var T3s = cm ? gq.T3c : gq.T3, T4s = cm ? gq.T4c : gq.T4;
+    function thArr(k) { var a = new Float64Array(gq.n); for (var j = 0; j < gq.n; j++) a[j] = cm ? (k === 3 ? Math.acos(gq.c3[j]) : Math.acos(-gq.c3[j])) * D : (k === 3 ? gq.th3[j] : gq.th4[j]) * D; return a; }
+    function hist(arr, n, wid) {
+      var lo = Infinity, hi = -Infinity; for (var j = 0; j < n; j++) { lo = Math.min(lo, arr[j]); hi = Math.max(hi, arr[j]); }
+      var pad = Math.max((hi - lo) * 0.04, Math.abs(hi) * 1e-3, 1e-6); lo = Math.max(0, lo - pad); hi += pad;
+      var nbh = 200, bw = (hi - lo) / nbh, h = new Float64Array(nbh), x = [];
+      for (j = 0; j < n; j++) {               // spread each cell's weight over the energy interval it covers
+        var a = arr[j] - wid[j] / 2, b = arr[j] + wid[j] / 2, ia = Math.floor((a - lo) / bw), ib = Math.floor((b - lo) / bw);
+        if (ib <= ia || !(wid[j] > 0)) { h[Math.max(0, Math.min(nbh - 1, Math.floor((arr[j] - lo) / bw)))] += gq.w[j]; continue; }
+        for (var q = Math.max(0, ia); q <= Math.min(nbh - 1, ib); q++) { var ov = Math.min(b, lo + (q + 1) * bw) - Math.max(a, lo + q * bw); if (ov > 0) h[q] += gq.w[j] * ov / (b - a); }
+      }
+      for (j = 0; j < nbh; j++) { x.push(lo + (j + 0.5) * bw); h[j] /= bw; }
+      return { x: x, y: Array.from(h) };
+    }
+    var H3 = hist(T3s, gq.n, cm ? gq.d3c : gq.d3), H4 = hist(T4s, gq.n, cm ? gq.d4c : gq.d4);
     plot($('#k-plot3'), { series: [{ name: 'Ejectile (' + ej.label + ')', x: H3.x, y: H3.y, color: c3 }, { name: 'Daughter (' + (dt.label || pretty(dt.name)) + ')', x: H4.x, y: H4.y, color: c4 }], xlab: (cm ? 'Centre-of-mass' : 'Lab') + ' kinetic energy (MeV)', xname: 'T', ylab: 'Probability per MeV', legend: $('#k-legend3'), ymin: 0, height: 260 });
-    heat($('#k-heat3'), { x: T3s, y: thArr(3), n: mc.n, title: 'Ejectile (' + ej.label + ')', xlab: (cm ? 'CM' : 'Lab') + ' kinetic energy (MeV)', ylab: (cm ? 'θ*' : 'θ') + ' (degrees)' });
-    heat($('#k-heat4'), { x: T4s, y: thArr(4), n: mc.n, title: 'Daughter (' + (dt.label || pretty(dt.name)) + ')', xlab: (cm ? 'CM' : 'Lab') + ' kinetic energy (MeV)', ylab: (cm ? 'θ*' : 'θ') + ' (degrees)' });
+    heat($('#k-heat3'), { x: T3s, y: thArr(3), w: gq.w, n: gq.n, title: 'Ejectile (' + ej.label + ')', xlab: (cm ? 'CM' : 'Lab') + ' kinetic energy (MeV)', ylab: (cm ? 'θ*' : 'θ') + ' (degrees)' });
+    heat($('#k-heat4'), { x: T4s, y: thArr(4), w: gq.w, n: gq.n, title: 'Daughter (' + (dt.label || pretty(dt.name)) + ')', xlab: (cm ? 'CM' : 'Lab') + ' kinetic energy (MeV)', ylab: (cm ? 'θ*' : 'θ') + ' (degrees)' });
     // summary
     var tab = el('table', 'sx-table');
     function row(a, b, c) { var tr = el('tr'); [a, b, c].forEach(function (v, k) { var td = el(k ? 'td' : 'th'); td.innerHTML = v; if (k) td.className = 'num'; tr.appendChild(td); }); tab.appendChild(tr); }
@@ -1413,7 +1424,7 @@
       row('Maximum lab energy, non-relativistic (MeV)', fmt(N3, 5) + ' (' + fmt(100 * (N3 / R3 - 1), 2) + '%)', fmt(N4, 5) + ' (' + fmt(100 * (N4 / R4 - 1), 2) + '%)'); }
     out2.appendChild(tab);
     out2.appendChild(el('p', null, 'Available energy in the CM: ' + fmt(r.Ecm, 6) + ' MeV (√s = ' + fmt(r.sqrts, 9) + ' MeV); CM velocity β = ' + fmt(r.beta, 4) + ', γ = ' + fmt(r.gamma, 6) + '.'));
-    var nb2 = el('p', 'sx-note'); nb2.innerHTML = 'Exact two-body kinematics with invariant mass √s = (m₁² + m₂² + 2E₁m₂)<sup>1/2</sup>, nuclear masses from AME (atomic mass minus Z electron masses) plus the excitation energy, and a Lorentz boost from the CM: E = γ(E* + βp* cos θ*), p cos θ = γ(p* cos θ* + βE*). Valid at any energy and for massless particles; the dashed curves use classical kinematics for comparison. The daughter goes opposite to the ejectile in the CM. The angular-distribution and energy plots are normalised to one reaction; the maps are a Monte Carlo of ' + fmt(mc.n, 6) + ' reactions' + (dT1 > 0 ? ' with a ' + fmt(dT1 * 1000, 4) + ' keV FWHM projectile energy spread' : '') + ', shaded on a log scale. In the lab, each energy fixes one CM angle, so for an isotropic CM distribution the lab energy spectrum is flat between its limits, relativistically as well.';
+    var nb2 = el('p', 'sx-note'); nb2.innerHTML = 'Exact two-body kinematics with invariant mass √s = (m₁² + m₂² + 2E₁m₂)<sup>1/2</sup>, nuclear masses from AME (atomic mass minus Z electron masses) plus the excitation energy, and a Lorentz boost from the CM: E = γ(E* + βp* cos θ*), p cos θ = γ(p* cos θ* + βE*). Valid at any energy and for massless particles; the dashed curves use classical kinematics for comparison. The daughter goes opposite to the ejectile in the CM. The angular-distribution and energy plots are normalised to one reaction. The energy distributions and maps are computed directly, not sampled: a fine grid of 3000 CM angles weighted by W(cos θ*)' + (dT1 > 0 ? ', times 61 projectile energies across the ' + fmt(dT1 * 1000, 4) + ' keV FWHM spread' : '') + ', binned (maps shaded on a log scale). In the lab, each energy fixes one CM angle, so for an isotropic CM distribution the lab energy spectrum is flat between its limits, relativistically as well.';
     out2.appendChild(nb2);
     if (!leg) out2.appendChild(el('p', 'sx-warn', 'Flag: isotropic angular distribution in the centre of mass assumed (no angular data for this reaction).'));
     K.last = { r: r, o: o, nm: nm, W: W };
@@ -1428,14 +1439,14 @@
     var pad = Math.max((x1 - x0) * 0.05, Math.abs(x1) * 2e-3, 1e-6); x0 = Math.max(0, x0 - pad); x1 += pad;
     var y0 = 0, y1 = 0; for (i = 0; i < n; i++) y1 = Math.max(y1, cfg.y[i]); y1 = y1 > 150 ? 180 : Math.min(180, Math.max(1, y1 * 1.08));
     var nx = Math.max(40, Math.min(160, Math.floor(pw / 3))), ny = Math.max(40, Math.min(120, Math.floor(ph / 3))), g = new Float64Array(nx * ny), mx = 0;
-    for (i = 0; i < n; i++) { var ix = Math.floor((cfg.x[i] - x0) / (x1 - x0) * nx), iy = Math.floor(cfg.y[i] / y1 * ny); if (ix < 0 || ix >= nx || iy < 0 || iy >= ny) continue; g[iy * nx + ix]++; }
+    for (i = 0; i < n; i++) { var ix = Math.floor((cfg.x[i] - x0) / (x1 - x0) * nx), iy = Math.floor(cfg.y[i] / y1 * ny); if (ix < 0 || ix >= nx || iy < 0 || iy >= ny) continue; g[iy * nx + ix] += cfg.w ? cfg.w[i] : 1; }
     for (i = 0; i < g.length; i++) mx = Math.max(mx, g[i]);
     var ramp = dark() ? ['#0f4a96', '#1b64be', '#338ced', '#6aabf1', '#b6d5f8'] : ['#cce3fd', '#84b9f3', '#338ced', '#1b64be', '#0e3d7e'];
     function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
     var rp = ramp.map(hex);
     function col(f) { var t = f * (rp.length - 1), k = Math.min(rp.length - 2, Math.floor(t)), u = t - k; return 'rgb(' + [0, 1, 2].map(function (q) { return Math.round(rp[k][q] + (rp[k + 1][q] - rp[k][q]) * u); }).join(',') + ')'; }
-    var lmx = Math.log10(mx || 1), lmn = Math.max(0, lmx - 4), cw = pw / nx, chh = ph / ny;
-    for (var iy = 0; iy < ny; iy++) for (var ix = 0; ix < nx; ix++) { var v = g[iy * nx + ix]; if (!v) continue; c.fillStyle = col(Math.max(0, (Math.log10(v) - lmn) / ((lmx - lmn) || 1))); c.fillRect(L + ix * cw, T + ph - (iy + 1) * chh, Math.ceil(cw), Math.ceil(chh)); }
+    var lmx = Math.log10(mx || 1), lmn = lmx - 4, cw = pw / nx, chh = ph / ny;
+    for (var iy = 0; iy < ny; iy++) for (var ix = 0; ix < nx; ix++) { var v = g[iy * nx + ix]; if (!(v > mx * 1e-6)) continue; c.fillStyle = col(Math.max(0, Math.min(1, (Math.log10(v) - lmn) / (lmx - lmn)))); c.fillRect(L + ix * cw, T + ph - (iy + 1) * chh, Math.ceil(cw), Math.ceil(chh)); }
     c.font = '12px Roboto, sans-serif'; c.strokeStyle = line; c.fillStyle = muted; c.lineWidth = 1;
     ticks(x0, x1, Math.max(3, Math.floor(pw / 80))).forEach(function (t) { var x = L + (t - x0) / (x1 - x0) * pw; c.textAlign = 'center'; c.fillText(tickLabel(t), x, T + ph + 15); });
     (y1 === 180 ? [0, 30, 60, 90, 120, 150, 180] : ticks(0, y1, 5)).forEach(function (t) { var y = T + ph - t / y1 * ph; c.textAlign = 'right'; c.fillText(tickLabel(t), L - 5, y + 4); c.globalAlpha = 0.35; c.beginPath(); c.moveTo(L, y); c.lineTo(L + pw, y); c.stroke(); c.globalAlpha = 1; });
@@ -1447,7 +1458,7 @@
     cv.onmousemove = function (ev) { var b = cv.getBoundingClientRect(), mx_ = ev.clientX - b.left, my = ev.clientY - b.top, ix = Math.floor((mx_ - L) / cw), iy = Math.floor((T + ph - my) / chh);
       if (ix < 0 || ix >= nx || iy < 0 || iy >= ny) { tip.hidden = true; return; }
       tip.hidden = false; tip.style.left = Math.min(mx_ + 12, Wd - 170) + 'px'; tip.style.top = (my + 12) + 'px';
-      tip.textContent = 'T ' + fmt(x0 + (ix + 0.5) * (x1 - x0) / nx, 4) + ' MeV, θ ' + fmt((iy + 0.5) * y1 / ny, 3) + '°: ' + fmt(g[iy * nx + ix] / n * 100, 3) + '% of reactions'; };
+      tip.textContent = 'T ' + fmt(x0 + (ix + 0.5) * (x1 - x0) / nx, 4) + ' MeV, θ ' + fmt((iy + 0.5) * y1 / ny, 3) + '°: ' + fmt(g[iy * nx + ix] / (cfg.w ? 1 : n) * 100, 3) + '% of reactions'; };
     cv.onmouseleave = function () { tip.hidden = true; };
   }
   function kCSV() {
