@@ -118,6 +118,44 @@ so that $\dd N/\dd\Omega_3 = (\dd N/\dd\Omega^*)\,|\dd\Omega^*/\dd\Omega_3|$. Wh
 Even a perfectly isotropic CM distribution is forward-peaked in the lab, by an amount set by $\rho$. For \nuc{13}{C}$(\alpha,n)$ at \SI{5.3}{MeV} the effect on the neutron is small ($\rho = 0.11$). It is total for the recoiling \nuc{16}{O}, which never goes beyond \ang{34}.
 \end{pitfall}
 
+\section{Models for the CM angular distribution}
+\label{sec:models}
+The true distribution depends on the reaction mechanism, the spins and parities of all four particles, and how many partial waves are open. When no measurement is available, the tab offers four approximations. Each is a function $W(\cos\theta^*)$, normalised as above. The tab reports the Legendre coefficients of whichever model is chosen.
+
+\subsection{Statistical compound nucleus}
+When many compound states overlap and their phases are random (the Hauser--Feshbach regime), interference between compound states of opposite parity averages away. The distribution is then symmetric about \ang{90}. In the Blatt--Biedenharn form, for unpolarised beam and target,
+\begin{equation}
+W(\theta^*) \propto \sum_{J\pi}\frac{1}{G_J}\sum_{\ell s}\sum_{\ell' s'} T_\ell\,T'_{\ell'} \sum_{L\ \text{even}} (-1)^{s'-s}\,\bar Z(\ell J\ell J; sL)\,\bar Z(\ell' J\ell' J; s'L)\,P_L(\cos\theta^*),
+\label{eq:hf}
+\end{equation}
+where $s$ ($s'$) is the entrance (exit) channel spin, $\ell$ ($\ell'$) the orbital angular momentum, and the sums run over everything allowed by angular-momentum and parity conservation. $\bar Z(\ell_1 J_1 \ell_2 J_2; sL) = \sqrt{(2\ell_1{+}1)(2\ell_2{+}1)(2J_1{+}1)(2J_2{+}1)}\,\langle \ell_1 0 \ell_2 0|L0\rangle\, W(\ell_1 J_1 \ell_2 J_2; sL)$, with $W$ a Racah coefficient. As a check, for spin-zero particles and a single $J$, \cref{eq:hf} gives $|P_J(\cos\theta^*)|^2$. The tab approximates:
+\begin{itemize}
+\item the transmission coefficients by a parabolic (Hill--Wheeler) barrier,
+\begin{equation}
+T_\ell(\varepsilon) = \Big[1 + \exp\big(2\pi(V_\ell - \varepsilon)/\hbar\omega\big)\Big]^{-1},\qquad V_\ell = \frac{Z_aZ_A e^2}{R} + \frac{\hbar^2\ell(\ell+1)}{2\mu R^2},
+\end{equation}
+with $R = 1.4(A_a^{1/3}+A_A^{1/3})$~fm and $\hbar\omega$ = 2, 3 or \SI{4}{MeV} for neutrons, light charged particles and alphas. This captures the essential physics: below the Coulomb barrier only the lowest $\ell$ contribute, so the distribution is nearly isotropic. For example, \nuc{13}{C}$(\alpha,n)$ to the \SI{6.13}{MeV} $3^-$ state of \nuc{16}{O} at \SI{5.3}{MeV} gives neutrons of only \SI{0.14}{MeV}, which leave in s-waves, and the model returns an isotropic distribution;
+\item the total width $G_J$ by the entrance and exit channels plus a constant for all other channels (a full calculation sums over every open channel).
+\end{itemize}
+For \nuc{13}{C}$(\alpha,n)$\nuc{16}{O} to the ground state at \SI{5.3}{MeV} the model gives $a_2 = 0.62$, $a_4 = 0.05$. The model does not describe isolated resonances, which dominate light targets at these energies. A single resonance of definite $J^\pi$ has its own fixed pattern, and overlapping resonances of opposite parity add odd-$L$ terms. Energy averaging over the slowing-down alpha, as in a thick target, moves the result back toward the statistical form.
+
+\subsection{Direct reactions}
+For a direct transfer of orbital angular momentum $\ell$, the plane-wave Born (Butler) approximation gives
+\begin{equation}
+W(\theta^*) \propto \big|j_\ell(qR)\big|^2,\qquad q^2 = p_\text{in}^{*2} + p^{*2} - 2p_\text{in}^* p^*\cos\theta^*,
+\end{equation}
+with $q$ the momentum transfer in the CM, $j_\ell$ a spherical Bessel function and $R$ an interaction radius ($1.3A^{1/3} + \SI{1.2}{fm}$ by default). The first maximum sits near $qR \approx \ell$, which is how transfer reactions identify $\ell$. By default the tab uses the lowest $\ell$ allowed by the spins and the parity change. For \nuc{12}{C}$(d,p)$\nuc{13}{C} ($\frac12^-$) at \SI{15}{MeV} this is $\ell = 1$, which peaks near \ang{25}. The plane-wave form overestimates the oscillations and the large-angle cross section. Absorption and Coulomb distortion (DWBA) smooth both, but leave the position of the main peak roughly in place. The tab can also mix compound and direct shapes with a chosen direct fraction.
+
+\subsection{Continuum emission: Kalbach systematics}
+Kalbach's systematics, fitted to a large body of continuum double-differential data, give
+\begin{equation}
+W(\theta^*) \propto (1 + f_\text{MSD})\,e^{a\cos\theta^*} + (1 - f_\text{MSD})\,e^{-a\cos\theta^*},
+\end{equation}
+\begin{equation}
+a = 0.04X_1 + 1.8\times10^{-6}X_1^3 + 6.7\times10^{-7}M_a m_b X_3^4,\qquad X_1 = \frac{\min(e_a, 130)\,e_b}{e_a},\quad X_3 = \frac{\min(e_a, 41)\,e_b}{e_a},
+\end{equation}
+with energies in MeV. Here $e_{a,b}$ are the entrance and exit channel energies plus the separation energies of $a$ and $b$ from the compound nucleus. $M_a = 1$ for nucleon, deuteron, triton and \nuc{3}{He} projectiles and 0 for alphas; $m_b = \tfrac12$ for neutron ejectiles, 1 for $p,d,t,{}^3$He and 2 for alphas. $f_\text{MSD}$ is the multistep-direct fraction (TALYS and evaluations take it from pre-equilibrium models; the tab asks for it). These systematics describe emission into the continuum at energies of tens of MeV. For a single discrete final state at a few MeV they are only a rough guide.
+
 \section{The lab energy distribution}
 The lab energy depends on the CM angle only through $\cos\theta^*$, and linearly:
 \begin{equation}
@@ -167,13 +205,13 @@ Each projectile energy gives a sharp curve in the energy--angle plane (\cref{eq:
 For a projectile, a target at rest, an ejectile and a daughter (from conservation of charge and nucleon number if left blank), at a given projectile energy and daughter excitation energy, the tab shows:
 \begin{enumerate}
 \item kinetic energy against emission angle for the ejectile and the daughter, in the lab or the CM, with both branches where they are double-valued and the classical result dashed;
-\item the angular distribution per steradian, including the Jacobian \cref{eq:jac} in the lab;
+\item the angular distribution per steradian, from the chosen model (\cref{sec:models}), including the Jacobian \cref{eq:jac} in the lab;
 \item the kinetic-energy distributions (\cref{eq:box}, folded with any projectile energy spread);
 \item maps of emission angle against kinetic energy for each particle, shaded on a log scale;
 \item a summary: $Q$, threshold, CM energies and speeds, lab energy ranges, energies at \ang{0} and \ang{180}, maximum lab angles, and the classical maximum energies for comparison.
 \end{enumerate}
-\begin{pitfall}[Angular distributions are assumed, not computed]
-The tab stores no angular distributions: unless you enter Legendre coefficients, it assumes isotropy in the CM and says so. For compound-nucleus reactions at low energy this is often a fair first approximation. For direct reactions, elastic scattering and anything at high energy it is not; take $W$ from data (EXFOR), from TALYS (\code{outangle y}, \code{fileangle}), or from a DWBA calculation.
+\begin{pitfall}[Angular distributions are modelled, not measured]
+The tab stores no measured angular distributions. By default it assumes isotropy in the CM and says so. The models of \cref{sec:models} are approximations, and the tab flags whichever is in use. For precise work take $W$ from data (EXFOR), from TALYS (\code{outangle y}, \code{fileangle}), or from a DWBA or R-matrix calculation, and enter it as Legendre coefficients.
 \end{pitfall}
 
 \section{Exercises}
@@ -199,12 +237,17 @@ Use the tab to find the energy of neutrons from \nuc{13}{C}$(\alpha,n)$ at \ang{
 In \nuc{9}{Be}$(\alpha,n)$\nuc{12}{C} the \nuc{12}{C} \SI{4.44}{MeV} state decays in flight, so the \SI{4.44}{MeV} gamma is Doppler-broadened. Estimate the broadening from the \nuc{12}{C} recoil velocities using \cref{eq:boost}. How does it compare with the resolution of a LaBr$_3$ detector?
 \end{exercise}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{byckling} E.~Byckling and K.~Kajantie, \emph{Particle Kinematics} (Wiley, 1973).
 \bibitem{hagedorn} R.~Hagedorn, \emph{Relativistic Kinematics} (Benjamin, 1963).
 \bibitem{pdg} Particle Data Group, ``Kinematics'', in R.~L. Workman \emph{et al.}, Prog.\ Theor.\ Exp.\ Phys.\ \textbf{2022}, 083C01 (and updates).
 \bibitem{krane} K.~S. Krane, \emph{Introductory Nuclear Physics} (Wiley, 1988), ch.~11.
 \bibitem{marion} J.~B. Marion and F.~C. Young, \emph{Nuclear Reaction Analysis: Graphs and Tables} (North-Holland, 1968).
+\bibitem{bb} J.~M. Blatt and L.~C. Biedenharn, ``The angular distribution of scattering and reaction cross sections'', Rev.\ Mod.\ Phys.\ \textbf{24}, 258 (1952).
+\bibitem{hf} W.~Hauser and H.~Feshbach, Phys.\ Rev.\ \textbf{87}, 366 (1952); T.~Ericson and V.~Strutinsky, Nucl.\ Phys.\ \textbf{8}, 284 (1958).
+\bibitem{butler} S.~T. Butler, Proc.\ R.\ Soc.\ A \textbf{208}, 559 (1951).
+\bibitem{kalbach} C.~Kalbach, ``Systematics of continuum angular distributions: extensions to higher energies'', Phys.\ Rev.\ C \textbf{37}, 2350 (1988).
+\bibitem{hw} D.~L. Hill and J.~A. Wheeler, Phys.\ Rev.\ \textbf{89}, 1102 (1953).
 \bibitem{ame} M.~Wang \emph{et al.}, ``The AME 2020 atomic mass evaluation (II)'', Chin.\ Phys.\ C \textbf{45}, 030003 (2021).
 \end{thebibliography}
 \end{document}

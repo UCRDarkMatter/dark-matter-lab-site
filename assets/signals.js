@@ -1325,26 +1325,93 @@
     return { name: key, Z: i.Z, A: i.A, m: i.A * U_MEV + i.dm / 1000 - i.Z * ME, label: { '1n': 'n', '1H': 'p', '2H': 'd', '3H': 't', '4He': 'α' }[key] || pretty(key) };
   }
   INIT.kin = function () {
-    ['#k-p', '#k-t', '#k-e', '#k-d', '#k-T', '#k-x', '#k-nr', '#k-leg', '#k-dT'].forEach(function (id) { $(id).addEventListener('change', RUN.kin); });
+    ['#k-p', '#k-t', '#k-e', '#k-d', '#k-T', '#k-x', '#k-nr', '#k-leg', '#k-dT', '#k-jt', '#k-jd', '#k-l', '#k-R', '#k-fd', '#k-fmsd'].forEach(function (id) { $(id).addEventListener('change', RUN.kin); });
     document.querySelectorAll('input[name=k-frame], input[name=k-ad]').forEach(function (r) { r.addEventListener('change', RUN.kin); });
     $('#k-csv').addEventListener('click', kCSV);
     base().then(RUN.kin);
   };
   // known levels of the daughter: TALYS levels from the (alpha,x) data, with their population at this energy
   function kLevels(pp, tg, ej, dt) {
-    var dl = $('#k-levels'), note = $('#k-levels-note'); dl.innerHTML = ''; note.textContent = '';
+    var key = [pp.name, tg.name, ej.name, num('#k-T', 5)].join('|'); if (K.lkey === key) return; K.lkey = key;
+    var dl = $('#k-levels'), note = $('#k-levels-note'); dl.innerHTML = ''; note.textContent = ''; K.levels = [];
     if (pp.name !== '4He' || !/^(1n|1H)$/.test(ej.name)) return;
     load('data/signals/alphan/' + tg.name + '.json').then(function (d) {
       var lv = ej.name === '1n' ? d.levels : d.p && d.p.levels, T = num('#k-T', 5); if (!lv) return;
       var k = Math.max(0, Math.min(99, Math.round(T / 0.1) - 1)), tot = lv.reduce(function (s, L) { return s + (L.xs[k] || 0); }, 0);
-      lv.forEach(function (L) { var o = el('option'); o.value = L.Ex; o.label = fmt(L.Ex, 5) + ' keV ' + jpPretty(L.jp) + (tot > 0 ? ' — ' + fmt(100 * (L.xs[k] || 0) / tot, 2) + '% of TALYS (α,' + ej.label + ') at ' + fmt(T, 3) + ' MeV' : ''); dl.appendChild(o); });
+      K.levels = lv.map(function (L) { return { Ex: L.Ex, jp: L.jp }; });
+      lv.forEach(function (L) { var o = el('option'); o.value = L.Ex; o.label = fmt(L.Ex, 5) + ' keV ' + (parseJP(L.jp) ? jpTxt(parseJP(L.jp)) : '') + (tot > 0 ? ' — ' + fmt(100 * (L.xs[k] || 0) / tot, 2) + '% of TALYS (α,' + ej.label + ') at ' + fmt(T, 3) + ' MeV' : ''); dl.appendChild(o); });
       note.textContent = 'Suggested levels: TALYS-1.95 levels of ' + pretty(dt.name) + ' (type or pick from the list).';
+      if (num('#k-x', 0) > 0 && /^(cn|dir|mix)$/.test(srcVal('k-ad'))) RUN.kin();   // spins of the chosen level are now known
     }, function () {});
   }
+  // spin and parity from strings such as '5/2+', '(3/2-)', '0+'; null if unknown
+  function parseJP(s) { var m = /(\d+(?:\.\d+)?)(\/2)?\s*([+-])?/.exec((s || '').replace(/[()]/g, '')); if (!m) return null; return { J: m[2] ? +m[1] / 2 : +m[1], pi: m[3] === '-' ? -1 : (m[3] === '+' ? 1 : null) }; }
+  var LIGHT_JP = { '1n': '1/2+', '1H': '1/2+', '2H': '1+', '3H': '1/2+', '3He': '1/2+', '4He': '0+' };
+  function partJP(p) { return parseJP(LIGHT_JP[p.name] || (nucInfo(p.name) || {}).jp); }
+  // Legendre coefficients a_L (a_0 = 1) of a W(x) by projection
+  function legCoefs(W, Lmax) {
+    var n = 2000, a = []; for (var L = 0; L <= Lmax; L++) { var sum = 0; for (var k = 0; k < n; k++) { var x = -1 + 2 * (k + 0.5) / n; sum += W(x) * X.legendreP(L, x) * 2 / n; } a.push((2 * L + 1) / 2 * sum); }
+    return a.map(function (v) { return v / (a[0] || 1); });
+  }
+  // CM angular distribution models for the kinematics tab
+  function kAngular(model, pp, tg, ej, dt, Ex, r, o) {
+    var leg = $('#k-leg').value.split(/[ ,;]+/).filter(Boolean).map(Number).filter(isFinite);
+    if (model === 'leg') return { W: X.legendreW(leg), note: 'Using your Legendre coefficients for the ejectile; the daughter goes opposite in the centre of mass, W(cos θ₄*) = W(−cos θ₄*).' };
+    var isoNote = 'No measured or calculated angular distribution is stored for this reaction, so it is assumed isotropic in the centre of mass. Real distributions are often forward-peaked (direct reactions) or symmetric about 90° (compound nucleus); choose a model or enter Legendre coefficients.';
+    if (model === 'iso') return { W: X.legendreW([]), iso: true, note: isoNote };
+    if (pp.m === 0 || ej.m === 0 || dt.m === 0) return { W: X.legendreW([]), iso: true, why: 'the models here need massive particles', note: 'Photon channels: these models do not apply (gamma multipolarities set the distribution); isotropy assumed.' };
+    var mu = function (a, b) { return a * b / (a + b) / U_MEV; }, Rch = function (a, b) { return 1.4 * (Math.pow(Math.max(a, 1), 1 / 3) + Math.pow(Math.max(b, 1), 1 / 3)); };
+    var hw = function (p) { return p.name === '1n' ? 2 : p.A >= 4 ? 4 : 3; }, eIn = r.Ecm, eOut = r.T3cm + r.T4cm;
+    var j1 = partJP(pp), j2 = parseJP($('#k-jt').value) || partJP(tg), j3 = partJP(ej), lvl = (K.levels || []).filter(function (L) { return Math.abs(L.Ex - Ex * 1000) < 2; })[0];
+    var j4 = parseJP($('#k-jd').value) || (Ex > 0 ? (lvl ? parseJP(lvl.jp) : null) : partJP(dt)), assumed = [];
+    $('#k-jt').placeholder = j2 ? 'ground state: ' + jpTxt(j2) : 'unknown'; $('#k-jd').placeholder = j4 ? (Ex > 0 ? 'level: ' : 'ground state: ') + jpTxt(j4) : 'unknown (enter)';
+    [[j1, 'projectile'], [j2, 'target'], [j3, 'ejectile'], [j4, 'daughter']].forEach(function (q, k) { if (!q[0]) { assumed.push(q[1]); } else if (q[0].pi == null) { q[0].pi = 1; assumed.push(q[1] + ' parity'); } });
+    function fill(q, A) { return q || { J: A % 2 ? 0.5 : 0, pi: 1 }; }
+    j1 = fill(j1, pp.A); j2 = fill(j2, tg.A); j3 = fill(j3, ej.A); j4 = fill(j4, dt.A);
+    var asNote = assumed.length ? ' Unknown spins or parities (' + assumed.join(', ') + ') taken as 0⁺ or ½⁺: enter them above.' : '';
+    function cn() {
+      var hf = X.hauserFeshbach({ i1: j1.J, I2: j2.J, pi12: j1.pi * j2.pi, eIn: eIn, muIn: mu(o.m1, o.m2), Z1Z2in: pp.Z * tg.Z, Rin: Rch(pp.A, tg.A), hwIn: hw(pp),
+        i3: j3.J, I4: j4.J, pi34: j3.pi * j4.pi, eOut: eOut, muOut: mu(o.m3, o.m4), Z3Z4out: ej.Z * dt.Z, Rout: Rch(ej.A, dt.A), hwOut: hw(ej), other: 1 });
+      return hf;
+    }
+    function dir() {
+      var lmin = Math.max(0, Math.ceil(Math.abs(j2.J - j4.J) - j1.J - j3.J - 1e-9)), dpi = j1.pi * j2.pi * j3.pi * j4.pi, l = parseInt($('#k-l').value, 10);
+      if (!(l >= 0)) { l = lmin; if ((l % 2 ? -1 : 1) !== dpi) l++; }
+      var R = num('#k-R', 0) > 0 ? num('#k-R', 0) : 1.3 * Math.pow(tg.A, 1 / 3) + 1.2;
+      var pin = Math.sqrt(Math.max(0, (Math.pow(r.sqrts * r.sqrts - o.m1 * o.m1 - o.m2 * o.m2, 2) - 4 * o.m1 * o.m1 * o.m2 * o.m2))) / (2 * r.sqrts);
+      $('#k-l').placeholder = 'auto: ' + l; $('#k-R').placeholder = 'auto: ' + fmt(R, 3);
+      return { W: X.butler(pin, r.pstar, l, R), l: l, R: R, q0: Math.abs(pin - r.pstar) / 197.327, q180: (pin + r.pstar) / 197.327 };
+    }
+    function unit(Wf) { var m = 0; for (var k = 0; k < 400; k++) m += Wf(-1 + 2 * (k + 0.5) / 400) / 400; return function (x) { return Wf(x) / (m || 1); }; }
+    var Wf, note, mname;
+    if (model === 'cn' || model === 'mix') {
+      var hf = cn(), tin = hf.Tin.slice(0, 5).map(function (t) { return fmt(t, 2); }).join(', ');
+      note = '<b>Compound nucleus:</b> statistical Hauser–Feshbach angular distribution, averaged over many compound states (random phases, so symmetric about 90°, even Legendre terms only), in the Blatt–Biedenharn form with all channel spins and parities. Transmission coefficients from a parabolic (Hill–Wheeler) Coulomb + centrifugal barrier at R = 1.4(A₁<sup>1/3</sup> + A₂<sup>1/3</sup>) fm, ħω = ' + hw(pp) + ' MeV in, ' + hw(ej) + ' MeV out (entrance T<sub>ℓ</sub>, ℓ = 0–4: ' + tin + '); other decay channels lumped into a J-independent constant. Not valid for isolated resonances, which can give strong anisotropies and odd terms.' + asNote;
+      Wf = hf.W; mname = 'statistical compound nucleus';
+    }
+    if (model === 'dir' || model === 'mix') {
+      var d = dir(), nd = '<b>Direct reaction:</b> plane-wave Born (Butler) form W ∝ |j<sub>ℓ</sub>(qR)|², with q the CM momentum transfer (' + fmt(d.q0, 3) + '–' + fmt(d.q180, 3) + ' fm⁻¹), ℓ = ' + d.l + ' (lowest allowed by the spins and parity change unless you set it) and R = ' + fmt(d.R, 3) + ' fm. Captures the forward peak and the position of the first maximum (qR ≈ ℓ); absorption and Coulomb distortion (DWBA) smooth the oscillations and damp large angles.' + (model === 'dir' ? asNote : '');
+      if (model === 'mix') { var fd = Math.max(0, Math.min(1, num('#k-fd', 0.3))), A1 = unit(Wf), A2 = unit(d.W); Wf = function (x) { return (1 - fd) * A1(x) + fd * A2(x); }; note += ' ' + nd + ' Mixed with direct fraction ' + fd + '.'; mname = 'compound + direct mixture'; }
+      else { Wf = d.W; note = nd; mname = 'plane-wave direct reaction, ℓ = ' + d.l; }
+    }
+    if (model === 'kal') {
+      var MP = { '1n': 1, '1H': 1, '2H': 1, '3H': 1, '3He': 1, '4He': 0 }[pp.name], ME_ = { '1n': 0.5, '1H': 1, '2H': 1, '3H': 1, '3He': 1, '4He': 2 }[ej.name];
+      var C = kPart((pp.A + tg.A) + SYMS[pp.Z + tg.Z]);
+      if (MP == null || ME_ == null || !C) return { W: X.legendreW([]), iso: true, why: 'Kalbach systematics cover only n, p, d, t, ³He and α', note: 'Kalbach systematics are defined for n, p, d, t, ³He and α projectiles and ejectiles only; isotropy assumed.' };
+      var Sa = o.m1 + o.m2 - C.m, Sb = o.m3 + (o.m4 - (dt.m > 0 ? Ex : 0)) - C.m, eA = eIn + Sa, eB = eOut + Sb, f = Math.max(0, Math.min(1, num('#k-fmsd', 0.5))), kb = X.kalbach(eA, eB, MP, ME_, f);
+      Wf = kb.W; mname = 'Kalbach systematics, a = ' + fmt(kb.a, 3);
+      note = '<b>Kalbach (1988) systematics</b> for continuum (pre-equilibrium) emission: W ∝ (1 + f<sub>MSD</sub>) e<sup>a cos θ</sup> + (1 − f<sub>MSD</sub>) e<sup>−a cos θ</sup>, with a = ' + fmt(kb.a, 3) + ' from e<sub>a</sub> = ' + fmt(eA, 4) + ' MeV and e<sub>b</sub> = ' + fmt(eB, 4) + ' MeV (channel energies plus separation energies from the compound nucleus). Fitted to continuum spectra above a few MeV; for a single discrete final state it is only a rough guide. f<sub>MSD</sub> is the multistep-direct fraction (0: symmetric, 1: fully forward).';
+    }
+    var a = legCoefs(Wf, 8), ct = a.slice(1).map(function (v, k) { return Math.abs(v) > 5e-4 ? 'a' + (k + 1) + ' = ' + fmt(v, 3) : null; }).filter(Boolean).join(', ') || 'isotropic';
+    return { W: Wf, note: note + ' Legendre coefficients: ' + ct + '.', model: mname, coefText: ct };
+  }
+  function jpTxt(q) { return (q.J % 1 ? Math.round(2 * q.J) + '/2' : q.J) + (q.pi == null ? '' : q.pi > 0 ? '⁺' : '⁻'); }
   function jpPretty(j) { return (j || '').replace('-', '⁻').replace('+', '⁺'); }
   RUN.kin = function () {
     var out = $('#k-out'), out2 = $('#k-out2'); out.innerHTML = ''; out2.innerHTML = '';
-    var leg = srcVal('k-ad') === 'leg'; $('#k-leg-wrap').hidden = !leg;
+    var model = srcVal('k-ad'), leg = model === 'leg';
+    $('#k-leg-wrap').hidden = !leg; $('#k-spin-wrap').hidden = !/^(cn|dir|mix)$/.test(model); $('#k-dir-wrap').hidden = !/^(dir|mix)$/.test(model);
+    $('#k-mix-wrap').hidden = model !== 'mix'; $('#k-kal-wrap').hidden = model !== 'kal';
     var pp = kPart($('#k-p').value), tg = kPart($('#k-t').value), ej = kPart($('#k-e').value), dt;
     if (!pp || !tg || !ej || tg.m === 0) { out.appendChild(el('p', 'sx-warn', 'Unknown particle: use names like 4He, 13C, n, p, d, t, a or gamma (the target must be a nucleus).')); return; }
     var Z4 = pp.Z + tg.Z - ej.Z, A4 = pp.A + tg.A - ej.A, dIn = $('#k-d').value.trim(), warn = [];
@@ -1360,8 +1427,8 @@
     warn.forEach(function (w) { out.appendChild(el('p', 'sx-warn', w)); });
     ['#k-plot1', '#k-plot2', '#k-plot3', '#k-heat3', '#k-heat4'].forEach(function (id) { $(id).parentNode.hidden = !r.open; });
     if (!r.open) { out.appendChild(el('p', 'sx-warn', 'Below threshold: the reaction is closed at this energy.')); return; }
-    var W = X.legendreW(leg ? $('#k-leg').value.split(/[ ,;]+/).filter(Boolean).map(Number).filter(isFinite) : []);
-    $('#k-ad-note').textContent = leg ? 'Using your Legendre coefficients for the ejectile; the daughter goes opposite in the centre of mass, W(cos θ₄*) = W(−cos θ₄*).' : 'No measured or calculated angular distribution is stored for this reaction, so it is assumed isotropic in the centre of mass. Real distributions are often forward-peaked (direct reactions) or symmetric about 90° (compound nucleus); enter Legendre coefficients if you have them.';
+    var AD = kAngular(model, pp, tg, ej, dt, Ex, r, o), W = AD.W;
+    $('#k-ad-note').innerHTML = AD.note;
     var showNR = $('#k-nr').checked && r.nr, D = 180 / Math.PI, lab3 = r.lab3, lab4 = r.lab4, N = 2001;
     // 1. kinetic energy versus angle
     var s1 = [], a3 = [], e3 = [], a4 = [], e4 = [], n3 = [], ne3 = [], n4 = [], ne4 = [];
@@ -1426,7 +1493,8 @@
     out2.appendChild(el('p', null, 'Available energy in the CM: ' + fmt(r.Ecm, 6) + ' MeV (√s = ' + fmt(r.sqrts, 9) + ' MeV); CM velocity β = ' + fmt(r.beta, 4) + ', γ = ' + fmt(r.gamma, 6) + '.'));
     var nb2 = el('p', 'sx-note'); nb2.innerHTML = 'Exact two-body kinematics with invariant mass √s = (m₁² + m₂² + 2E₁m₂)<sup>1/2</sup>, nuclear masses from AME (atomic mass minus Z electron masses) plus the excitation energy, and a Lorentz boost from the CM: E = γ(E* + βp* cos θ*), p cos θ = γ(p* cos θ* + βE*). Valid at any energy and for massless particles; the dashed curves use classical kinematics for comparison. The daughter goes opposite to the ejectile in the CM. The angular-distribution and energy plots are normalised to one reaction. The energy distributions and maps are computed directly, not sampled: a fine grid of 3000 CM angles weighted by W(cos θ*)' + (dT1 > 0 ? ', times 61 projectile energies across the ' + fmt(dT1 * 1000, 4) + ' keV FWHM spread' : '') + ', binned (maps shaded on a log scale). In the lab, each energy fixes one CM angle, so for an isotropic CM distribution the lab energy spectrum is flat between its limits, relativistically as well.';
     out2.appendChild(nb2);
-    if (!leg) out2.appendChild(el('p', 'sx-warn', 'Flag: isotropic angular distribution in the centre of mass assumed (no angular data for this reaction).'));
+    if (AD.iso) out2.appendChild(el('p', 'sx-warn', 'Flag: isotropic angular distribution in the centre of mass assumed' + (AD.why ? ' (' + AD.why + ')' : ' (no angular data for this reaction)') + '.'));
+    else if (AD.model) { var pa = el('p', 'sx-warn'); pa.textContent = 'Flag: angular distribution from a model (' + AD.model + '), not from data. Legendre coefficients of W(cos θ*): ' + AD.coefText + '.'; out2.appendChild(pa); }
     K.last = { r: r, o: o, nm: nm, W: W };
   };
   // energy-angle density map (log shading, one-hue sequential ramp)

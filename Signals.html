@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono&family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261128m">
-<link rel="stylesheet" href="assets/signals.css?v=20261128m">
+<link rel="stylesheet" href="assets/style.css?v=20261128n">
+<link rel="stylesheet" href="assets/signals.css?v=20261128n">
 </head>
 <body>
-<script src="assets/site.js?v=20261128m"></script><!-- writes the header, menu and footer -->
+<script src="assets/site.js?v=20261128n"></script><!-- writes the header, menu and footer -->
 <main id="main">
   <div class="wrap page-title">
     <h1>Radioactive Signal Explorer <span class="beta">beta</span></h1>
@@ -382,10 +382,24 @@
             <label class="sx-check"><input type="checkbox" id="k-nr" checked> Overlay the non-relativistic result</label>
           </fieldset>
           <fieldset><legend>Angular distribution (centre of mass)</legend>
-            <div class="sx-seg sx-seg-col" role="radiogroup" aria-label="Angular distribution">
+            <div class="sx-seg sx-seg-col" role="radiogroup" aria-label="Angular distribution model">
               <label><input type="radio" name="k-ad" value="iso" checked> Isotropic</label>
-              <label><input type="radio" name="k-ad" value="leg"> Legendre series W(θ*) = 1 + Σ a<sub>l</sub> P<sub>l</sub>(cos θ*)</label>
+              <label><input type="radio" name="k-ad" value="cn"> Compound nucleus (Hauser–Feshbach, statistical)</label>
+              <label><input type="radio" name="k-ad" value="dir"> Direct reaction (plane-wave Born, Butler)</label>
+              <label><input type="radio" name="k-ad" value="mix"> Compound + direct mixture</label>
+              <label><input type="radio" name="k-ad" value="kal"> Continuum systematics (Kalbach)</label>
+              <label><input type="radio" name="k-ad" value="leg"> Your Legendre series W(θ*) = 1 + Σ a<sub>l</sub> P<sub>l</sub>(cos θ*)</label>
             </div>
+            <div id="k-spin-wrap" hidden>
+              <div class="sx-grid2"><label>Target J<sup>π</sup> <input type="text" id="k-jt" value="" placeholder="ground state" spellcheck="false"></label>
+              <label>Daughter J<sup>π</sup> <input type="text" id="k-jd" value="" placeholder="ground state" spellcheck="false"></label></div>
+            </div>
+            <div id="k-dir-wrap" hidden>
+              <div class="sx-grid2"><label>Orbital ℓ transferred <input type="number" id="k-l" value="" min="0" max="8" step="1" placeholder="auto"></label>
+              <label>Interaction radius (fm) <input type="number" id="k-R" value="" min="0.5" step="any" placeholder="auto"></label></div>
+            </div>
+            <label class="sx-field" id="k-mix-wrap" hidden>Direct fraction <input type="number" id="k-fd" value="0.3" min="0" max="1" step="0.05"></label>
+            <label class="sx-field" id="k-kal-wrap" hidden>Multistep-direct fraction f<sub>MSD</sub> <input type="number" id="k-fmsd" value="0.5" min="0" max="1" step="0.05"></label>
             <label class="sx-field" id="k-leg-wrap" hidden>a<sub>1</sub>, a<sub>2</sub>, … <input type="text" id="k-leg" value="0, 0.5" spellcheck="false"></label>
             <p class="sx-note" id="k-ad-note"></p>
           </fieldset>
@@ -497,10 +511,10 @@
     </aside>
   </div>
 </main>
-<script src="assets/signals-physics.js?v=20261128m"></script>
-<script src="assets/signals-extra.js?v=20261128m"></script>
-<script src="assets/signals-exchange.js?v=20261128m"></script>
-<script src="assets/signals-code.js?v=20261128m"></script>
-<script src="assets/signals.js?v=20261128m"></script>
+<script src="assets/signals-physics.js?v=20261128n"></script>
+<script src="assets/signals-extra.js?v=20261128n"></script>
+<script src="assets/signals-exchange.js?v=20261128n"></script>
+<script src="assets/signals-code.js?v=20261128n"></script>
+<script src="assets/signals.js?v=20261128n"></script>
 </body>
 </html>

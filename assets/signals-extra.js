@@ -405,7 +405,61 @@
     out.n = n; return out;
   }
 
-  var api = { kinematics: kinematics, legendreW: legendreW, kinematicsGrid: kinematicsGrid, parseXY: parseXY, lin: lin, moller: moller, cherenkovDeltaTable: cherenkovDeltaTable, cherenkovAngles: cherenkovAngles,
+  /* ------------------------------------------------------------------ angular-distribution models (CM frame)
+     All return W(cos theta*) for particle 3, unnormalised. */
+  function racahW(a, b, c, d, e, f_) { return (Math.round(a + b + c + d) % 2 ? -1 : 1) * wig6j(a, b, e, d, c, f_); }
+  function zbar(l1, J1, l2, J2, s, L) {     // Blatt-Biedenharn Zbar(l1 J1 l2 J2; s L)
+    var cg = (Math.round(l1 - l2) % 2 ? -1 : 1) * Math.sqrt(2 * L + 1) * wig3j(l1, l2, L, 0, 0, 0);
+    return Math.sqrt((2 * l1 + 1) * (2 * l2 + 1) * (2 * J1 + 1) * (2 * J2 + 1)) * cg * racahW(l1, J1, l2, J2, s, L);
+  }
+  function legendreP(L, x) { var p0 = 1, p1 = x; if (L === 0) return 1; for (var l = 2; l <= L; l++) { var p2 = ((2 * l - 1) * x * p1 - (l - 1) * p0) / l; p0 = p1; p1 = p2; } return p1; }
+  // transmission through a parabolic (Hill-Wheeler) barrier: Coulomb + centrifugal at radius R (fm)
+  function hillWheeler(E, l, mu, Z1Z2, R, hw) {
+    var V = 1.439964 * Z1Z2 / R + 20.7355 * l * (l + 1) / (mu * R * R);   // hbar^2/(2u) = 20.7355 MeV fm^2 ... mu in u
+    return 1 / (1 + Math.exp(Math.max(-60, Math.min(60, 2 * Math.PI * (V - E) / hw))));
+  }
+  /* Statistical compound-nucleus (Hauser-Feshbach) angular distribution, averaged over many compound states
+     (random phases -> even L only), Blatt-Biedenharn form:
+       W ∝ sum_{J,pi} sum_{l s l' s'} T_l T_l' / G_J  sum_L (-1)^(s'-s) Zbar(lJlJ;sL) Zbar(l'Jl'J;s'L) P_L
+     ch = {i1, I2, pi12, eIn, muIn, Z1Z2in, Rin, hwIn, i3, I4, pi34, eOut, muOut, Z3Z4out, Rout, hwOut, other} */
+  function hauserFeshbach(ch) {
+    var lmax = 10, B = new Float64Array(2 * lmax + 1), Jmax = lmax + ch.i1 + ch.I2 + 1, half = ((ch.i1 + ch.I2) * 2) % 2 ? 0.5 : 0;
+    var Tin = [], Tout = []; for (var l = 0; l <= lmax; l++) { Tin.push(hillWheeler(ch.eIn, l, ch.muIn, ch.Z1Z2in, ch.Rin, ch.hwIn)); Tout.push(hillWheeler(ch.eOut, l, ch.muOut, ch.Z3Z4out, ch.Rout, ch.hwOut)); }
+    function chans(J, pi, ia, Ib, pab, T) {
+      var out = []; for (var s2 = Math.round(2 * Math.abs(ia - Ib)); s2 <= Math.round(2 * (ia + Ib)); s2 += 2) { var s_ = s2 / 2;
+        for (var l = Math.round(Math.abs(J - s_)); l <= Math.min(lmax, J + s_ + 1e-9); l++) { if ((pab * (l % 2 ? -1 : 1)) !== pi) continue; if (T[l] > 1e-8) out.push([l, s_, T[l]]); } }
+      return out;
+    }
+    for (var J = half; J <= Jmax; J++) [1, -1].forEach(function (pi) {
+      var a = chans(J, pi, ch.i1, ch.I2, ch.pi12, Tin), b = chans(J, pi, ch.i3, ch.I4, ch.pi34, Tout); if (!a.length || !b.length) return;
+      var G = a.reduce(function (x, c) { return x + c[2]; }, 0) + b.reduce(function (x, c) { return x + c[2]; }, 0) + (ch.other || 1);
+      a.forEach(function (ca) { b.forEach(function (cb) {
+        var w = ca[2] * cb[2] / G, sg = Math.round(cb[1] - ca[1]) % 2 ? -1 : 1;
+        for (var L = 0; L <= 2 * Math.min(ca[0], cb[0]); L += 2) B[L] += w * sg * zbar(ca[0], J, ca[0], J, ca[1], L) * zbar(cb[0], J, cb[0], J, cb[1], L);
+      }); });
+    });
+    var a0 = B[0] || 1, coef = []; for (var L = 2; L <= 2 * lmax; L += 2) coef.push([L, B[L] / a0]);
+    coef = coef.filter(function (c) { return Math.abs(c[1]) > 1e-6; });
+    return { coef: coef, Tin: Tin, Tout: Tout, W: function (x) { var w = 1; coef.forEach(function (c) { w += c[1] * legendreP(c[0], x); }); return Math.max(0, w); } };
+  }
+  // Kalbach (1988) systematics: W ∝ (1 + f) e^{a cos} + (1 - f) e^{-a cos}; a from the entrance and exit energies
+  function kalbach(eA, eB, Mproj, mEj, fmsd) {
+    var x1 = Math.min(eA, 130) * eB / eA, x3 = Math.min(eA, 41) * eB / eA, a = 0.04 * x1 + 1.8e-6 * x1 * x1 * x1 + 6.7e-7 * Mproj * mEj * Math.pow(x3, 4);
+    return { a: a, W: function (x) { return (1 + fmsd) * Math.exp(a * x) + (1 - fmsd) * Math.exp(-a * x); } };
+  }
+  // spherical Bessel j_l(x)
+  function sphj(l, x) {
+    if (Math.abs(x) < 1e-3) { var df = 1; for (var k = 1; k <= 2 * l + 1; k += 2) df *= k; return Math.pow(x, l) / df * (1 - x * x / (2 * (2 * l + 3))); }
+    var j0 = Math.sin(x) / x; if (l === 0) return j0; var j1 = Math.sin(x) / (x * x) - Math.cos(x) / x; if (l === 1) return j1;
+    if (x > l) { for (var n = 1; n < l; n++) { var j2 = (2 * n + 1) / x * j1 - j0; j0 = j1; j1 = j2; } return j1; }
+    var N = l + 20 + Math.round(x), jp = 0, jc = 1e-30, res = 0;            // downward recurrence (Miller) for x < l
+    for (var m = N; m > 0; m--) { var jm = (2 * m + 1) / x * jc - jp; jp = jc; jc = jm; if (m - 1 === l) res = jc; }
+    return res * (Math.sin(x) / x) / jc;
+  }
+  // plane-wave Born (Butler) direct reaction: W ∝ j_l(qR)^2 with q the CM momentum transfer
+  function butler(pin, pout, l, R) { return function (x) { var q = Math.sqrt(Math.max(0, pin * pin + pout * pout - 2 * pin * pout * x)) / 197.3269804; var j = sphj(l, q * R); return j * j; }; }
+
+  var api = { kinematics: kinematics, hauserFeshbach: hauserFeshbach, kalbach: kalbach, butler: butler, sphj: sphj, zbar: zbar, legendreP: legendreP, legendreW: legendreW, kinematicsGrid: kinematicsGrid, parseXY: parseXY, lin: lin, moller: moller, cherenkovDeltaTable: cherenkovDeltaTable, cherenkovAngles: cherenkovAngles,
     detectLight: detectLight, rangeTable: rangeTable, depthSpectrum: depthSpectrum, birksVisible: birksVisible, lindhard: lindhard,
     watt: watt, wattMean: wattMean, ipc: ipc, wig3j: wig3j, wig6j: wig6j, Fk: Fk, Ak: Ak, cascadeCorrelation: cascadeCorrelation,
     dopplerLine: dopplerLine, photonMC: photonMC };
