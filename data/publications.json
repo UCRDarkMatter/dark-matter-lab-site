@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T00:05:32Z",
+ "generated": "2026-12-03T13:25:00Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -202,19 +202,19 @@
     "S. Westerdale"
    ],
    "n_authors": 116,
-   "journal_ref": "",
-   "doi": "",
+   "journal_ref": "Phys.Rev.Lett. 137 (2026) 231001",
+   "doi": "10.1103/ss4t-vqxr",
    "comment": "6 pages, 3 figures",
    "category": "hep-ex",
    "citations": 3,
-   "collaboration": "DEAP"
+   "collaboration": "(DEAP Collaboration)§, DEAP"
   },
   {
    "id": "2604.28133",
-   "title": "The DAMSA Experiment",
-   "abstract": "DAMSA (DArk Messenger Searches at an Accelerator) is a novel short-baseline accelerator/beam dump experiment aimed at probing short-lived physics processes, including searches for evidence of a dark sector of particle physics and well-motivated rare Standard Model signals. Motivated by open questions in neutrino physics and the absence of conclusive evidence for conventional weakly interacting massive particles, DAMSA targets MeV-to-sub-GeV dark-sector messengers with feeble couplings that can be produced in abundance at a beam dump/target. By employing an ultra-short baseline, DAMSA is uniquely positioned to overcome the beam-dump \"ceiling\" that limits sensitivity to fast decaying particles in longer-baseline experiments. The conceptual design emphasizes a beam-dump production scheme combined with a compact detector optimized for rare decays while mitigating intense neutron-induced backgrounds, inherent to high-power proton beams. To validate the experimental strategy and detector technologies, the DAMSA Path-Finder (DPF) proof-of-concept experiment is also proposed, focusing on axion-like particles decaying to two photons, as the benchmark physics case and operating with 8 GeV electron beams at SLAC Linac-to-ESA (LESA) facility. Successful realization of DPF will establish the feasibility of the DAMSA approach, enabling a broad and powerful program to explore short-lived new physics and precision Standard Model processes in a previously inaccessible regime. This paper outlines the technical details of DAMSA's physics goals, key experimental challenges, and how to overcome them.",
+   "title": "The DAMSA Experiment - Conceptual Design Report",
+   "abstract": "We present the conceptual design of the DAMSA (DArk Messenger Searches at an Accelerator) experiment. DAMSA is a novel ultra-short-baseline accelerator/beam-dump experiment aimed at probing short-lived physics processes, including searches for evidence of a dark sector of particle physics and well-motivated rare Standard Model signals. Motivated by open questions in neutrino physics and the absence of conclusive evidence for conventional weakly interacting massive particles, DAMSA targets MeV-to-sub-GeV dark-sector messengers with feeble couplings that can be produced in abundance at a beam dump/target. By employing an ultra-short-baseline configuration, DAMSA is uniquely positioned to overcome the beam-dump \"ceiling\" that limits sensitivity to fast-decaying particles in longer-baseline experiments. The conceptual design emphasizes a beam-dump production scheme combined with a compact detector, optimized for rare decays while mitigating intense neutron-induced backgrounds, using detector capabilities. To validate the experimental strategy and detector technologies even before the precision tracking system is ready, DAMSA Phase I focuses on axion-like particles decaying into two photons, as the benchmark physics case, operating at the 8 GeV electron beams at SLAC Linac-to-ESA (LESA) facility. A successful realization of DAMSA Phase I establishes the feasibility of the DAMSA approach, enabling a broad program to explore short-lived new physics and precision Standard Model processes in a previously inaccessible regime. The subsequent DAMSA Phase II expands physics to include the e+e- final state, incorporating the precision silicon tracker under a magnetic field. This paper outlines DAMSA's physics goals, key experimental challenges, and how to overcome them with the baseline detector capabilities, as well as a few options under consideration for further improvements.",
    "published": "2026-04-30",
-   "updated": "2026-04-30",
+   "updated": "2026-11-30",
    "authors": [
     "Prithak Bhattarai",
     "Andrew Brandt",
@@ -231,7 +231,7 @@
    "n_authors": 44,
    "journal_ref": "",
    "doi": "",
-   "comment": "35 pages, 26 figures. arXiv admin note: substantial text overlap with arXiv:2601.15255",
+   "comment": "35 pages, 24 figures. Updating text to reflect revisions during NIM submission. arXiv admin note: substantial text overlap with arXiv:2601.15255",
    "category": "hep-ex",
    "citations": 1
   },
@@ -259,7 +259,7 @@
    "doi": "10.1088/1748-0221/21/08/P08018",
    "comment": "Accepted version",
    "category": "physics.ins-det",
-   "citations": 1,
+   "citations": 2,
    "collaboration": "DUNE"
   },
   {
@@ -286,7 +286,7 @@
    "doi": "10.1088/1748-0221/21/09/P09017",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 1,
+   "citations": 2,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -340,7 +340,7 @@
    "doi": "",
    "comment": "",
    "category": "hep-ex",
-   "citations": 8
+   "citations": 9
   },
   {
    "id": "2602.09421",
@@ -474,7 +474,7 @@
    "doi": "10.1103/x3vt-q676",
    "comment": "10 pages, 8 figures, 1 table",
    "category": "hep-ex",
-   "citations": 12,
+   "citations": 13,
    "collaboration": "DarkSide-50, DarkSide-20k"
   },
   {
@@ -931,7 +931,7 @@
    "doi": "10.1140/epjc/s10052-025-14313-8",
    "comment": "32 pages, 18 figures",
    "category": "hep-ex",
-   "citations": 7,
+   "citations": 9,
    "collaboration": "DUNE"
   },
   {
@@ -1141,7 +1141,7 @@
    "doi": "10.1088/1748-0221/19/12/P12005",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 78,
+   "citations": 79,
    "collaboration": "DUNE"
   },
   {
@@ -1215,7 +1215,7 @@
    "doi": "10.1103/PhysRevD.111.092006",
    "comment": "26 pages, 17 figures",
    "category": "hep-ex",
-   "citations": 32,
+   "citations": 33,
    "collaboration": "DUNE"
   },
   {
@@ -1446,7 +1446,7 @@
    "doi": "10.1088/1748-0221/19/08/T08004",
    "comment": "425 pages; 281 figures Central editing team: A. Heavey, S. Kettell, A. Marchionni, S. Palestini, S. Rajogopalan, R. J. Wilson",
    "category": "hep-ex",
-   "citations": 92,
+   "citations": 94,
    "collaboration": "DUNE"
   },
   {
@@ -1677,7 +1677,7 @@
    "doi": "10.3389/fdest.2024.1480975",
    "comment": "28 Pages, 4 Tables, 7 Figures, 21 Equations, and 131 References",
    "category": "hep-ex",
-   "citations": 69
+   "citations": 70
   },
   {
    "id": "2209.07426",
@@ -1729,7 +1729,7 @@
    "doi": "10.1103/PhysRevD.107.112006",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 59,
+   "citations": 60,
    "collaboration": "Global Argon Dark Matter"
   },
   {
@@ -1782,7 +1782,7 @@
    "doi": "10.1103/PhysRevLett.130.101002",
    "comment": "6 pages, 2 figures",
    "category": "hep-ex",
-   "citations": 168,
+   "citations": 169,
    "collaboration": "DarkSide"
   },
   {
@@ -1836,7 +1836,7 @@
    "doi": "10.1103/PhysRevD.107.063001",
    "comment": "11 pages, 12 figures",
    "category": "hep-ex",
-   "citations": 244,
+   "citations": 245,
    "collaboration": "DarkSide-50"
   },
   {
@@ -1964,7 +1964,7 @@
    "doi": "",
    "comment": "Contribution to Snowmass 2021. v2: includes endorsers and minor changes",
    "category": "hep-ph",
-   "citations": 203
+   "citations": 205
   },
   {
    "id": "2203.08084",
@@ -2093,7 +2093,7 @@
    "doi": "10.21468/SciPostPhysCore.6.4.075",
    "comment": "Solicited community whitepaper for the Snowmass2021 process (Cosmic frontier, particle dark matter working group). 10 pages, 3 figures, many references. Comments welcome. v2: minor revisions based on comments",
    "category": "hep-ph",
-   "citations": 93
+   "citations": 94
   },
   {
    "id": "2203.00740",
@@ -2172,7 +2172,7 @@
    "doi": "10.1103/PhysRevD.104.082005",
    "comment": "11 pages, 12 figures, 1 table",
    "category": "physics.ins-det",
-   "citations": 54,
+   "citations": 55,
    "collaboration": "DarkSide"
   },
   {
@@ -2252,7 +2252,7 @@
    "doi": "10.1140/epjc/s10052-021-09655-y",
    "comment": "20 pages, 8 figures, 4 tables, version 2 to match publication. Version 3 to reflect erratum regarding Section 2.2.1",
    "category": "hep-ex",
-   "citations": 356
+   "citations": 358
   },
   {
    "id": "2103.12202",
@@ -2574,7 +2574,7 @@
    "doi": "10.1103/PhysRevD.100.022004",
    "comment": "",
    "category": "astro-ph.CO",
-   "citations": 327,
+   "citations": 328,
    "collaboration": "DEAP"
   },
   {
@@ -2647,7 +2647,7 @@
    "doi": "10.1103/PhysRevLett.121.111303",
    "comment": "replaced with published version",
    "category": "astro-ph.CO",
-   "citations": 341,
+   "citations": 342,
    "collaboration": "DarkSide"
   },
   {
@@ -2674,7 +2674,7 @@
    "doi": "10.1103/PhysRevLett.121.081307",
    "comment": "9 pages, 8 figures; submission accepted by journal",
    "category": "astro-ph.HE",
-   "citations": 707,
+   "citations": 708,
    "collaboration": "DarkSide"
   },
   {
@@ -2782,7 +2782,7 @@
    "doi": "10.1140/epjp/i2018-11973-4",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 566,
+   "citations": 567,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -2836,7 +2836,7 @@
    "doi": "10.1088/1748-0221/12/10/P10015",
    "comment": "29 pages, 23 figures, 1 table",
    "category": "physics.ins-det",
-   "citations": 74,
+   "citations": 75,
    "collaboration": "DarkSide"
   },
   {
@@ -3185,7 +3185,7 @@
    "doi": "10.1016/j.physletb.2015.03.012",
    "comment": "26 pages, 7 figures; updated figures and references, notably Fig. 7 has updated CDMSII curve; fixed typos; clarified some language and figures; updated references",
    "category": "astro-ph.CO",
-   "citations": 425,
+   "citations": 426,
    "collaboration": "DarkSide"
   },
   {
@@ -3212,7 +3212,7 @@
    "doi": "10.1103/PhysRevD.91.092007",
    "comment": "v2 to reflect published version",
    "category": "physics.ins-det",
-   "citations": 194,
+   "citations": 195,
    "collaboration": "SCENE"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7583
+ "total_citations": 7610
 }
