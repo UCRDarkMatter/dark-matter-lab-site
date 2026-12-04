@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T13:25:00Z",
+ "generated": "2026-12-04T19:43:34Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -607,7 +607,7 @@
    "doi": "10.1103/y9tz-sgcs",
    "comment": "",
    "category": "hep-ex",
-   "citations": 8,
+   "citations": 7,
    "collaboration": "DUNE"
   },
   {
@@ -3132,7 +3132,7 @@
    "doi": "10.1103/PhysRevC.92.015807",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 75
+   "citations": 76
   },
   {
    "id": "1412.2969",
