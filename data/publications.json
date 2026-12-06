@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T19:15:15Z",
+ "generated": "2026-12-06T19:16:55Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -2674,7 +2674,7 @@
    "doi": "10.1103/PhysRevLett.121.081307",
    "comment": "9 pages, 8 figures; submission accepted by journal",
    "category": "astro-ph.HE",
-   "citations": 708,
+   "citations": 709,
    "collaboration": "DarkSide"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7610
+ "total_citations": 7611
 }
