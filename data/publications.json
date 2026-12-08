@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T19:16:55Z",
+ "generated": "2026-12-08T00:31:22Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -202,7 +202,7 @@
     "S. Westerdale"
    ],
    "n_authors": 116,
-   "journal_ref": "Phys.Rev.Lett. 137 (2026) 231001",
+   "journal_ref": "Phys. Rev. Lett. 137, 231001 (2026)",
    "doi": "10.1103/ss4t-vqxr",
    "comment": "6 pages, 3 figures",
    "category": "hep-ex",
@@ -474,7 +474,7 @@
    "doi": "10.1103/x3vt-q676",
    "comment": "10 pages, 8 figures, 1 table",
    "category": "hep-ex",
-   "citations": 13,
+   "citations": 14,
    "collaboration": "DarkSide-50, DarkSide-20k"
   },
   {
@@ -1964,7 +1964,7 @@
    "doi": "",
    "comment": "Contribution to Snowmass 2021. v2: includes endorsers and minor changes",
    "category": "hep-ph",
-   "citations": 205
+   "citations": 206
   },
   {
    "id": "2203.08084",
@@ -2332,7 +2332,7 @@
    "doi": "10.1088/1475-7516/2021/03/043",
    "comment": "21 pages, 8 figures",
    "category": "astro-ph.HE",
-   "citations": 61,
+   "citations": 62,
    "collaboration": "DarkSide 20k"
   },
   {
@@ -2674,7 +2674,7 @@
    "doi": "10.1103/PhysRevLett.121.081307",
    "comment": "9 pages, 8 figures; submission accepted by journal",
    "category": "astro-ph.HE",
-   "citations": 709,
+   "citations": 710,
    "collaboration": "DarkSide"
   },
   {
@@ -2782,7 +2782,7 @@
    "doi": "10.1140/epjp/i2018-11973-4",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 567,
+   "citations": 568,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -2863,7 +2863,7 @@
    "doi": "10.1016/j.nima.2018.12.058",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 62,
+   "citations": 63,
    "collaboration": "DEAP"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7611
+ "total_citations": 7617
 }
