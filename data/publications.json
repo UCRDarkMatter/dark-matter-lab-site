@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T00:31:22Z",
+ "generated": "2026-12-08T22:24:14Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -1836,7 +1836,7 @@
    "doi": "10.1103/PhysRevD.107.063001",
    "comment": "11 pages, 12 figures",
    "category": "hep-ex",
-   "citations": 245,
+   "citations": 246,
    "collaboration": "DarkSide-50"
   },
   {
@@ -2093,7 +2093,7 @@
    "doi": "10.21468/SciPostPhysCore.6.4.075",
    "comment": "Solicited community whitepaper for the Snowmass2021 process (Cosmic frontier, particle dark matter working group). 10 pages, 3 figures, many references. Comments welcome. v2: minor revisions based on comments",
    "category": "hep-ph",
-   "citations": 94
+   "citations": 95
   },
   {
    "id": "2203.00740",
@@ -2145,7 +2145,7 @@
    "doi": "10.1103/PhysRevLett.128.011801",
    "comment": "",
    "category": "astro-ph.CO",
-   "citations": 87,
+   "citations": 88,
    "collaboration": "(DEAP Collaboration)‡, DEAP"
   },
   {
@@ -2574,7 +2574,7 @@
    "doi": "10.1103/PhysRevD.100.022004",
    "comment": "",
    "category": "astro-ph.CO",
-   "citations": 328,
+   "citations": 329,
    "collaboration": "DEAP"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7617
+ "total_citations": 7621
 }
