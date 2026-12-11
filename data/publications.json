@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T01:30:41Z",
+ "generated": "2026-12-11T04:24:48Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -715,7 +715,7 @@
    "doi": "10.1140/epjc/s10052-025-14940-1",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 8,
+   "citations": 9,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -931,7 +931,7 @@
    "doi": "10.1140/epjc/s10052-025-14313-8",
    "comment": "32 pages, 18 figures",
    "category": "hep-ex",
-   "citations": 9,
+   "citations": 10,
    "collaboration": "DUNE"
   },
   {
@@ -958,7 +958,7 @@
    "doi": "10.1140/epjc/s10052-025-14289-5",
    "comment": "11 pages, 8 figures",
    "category": "nucl-ex",
-   "citations": 12,
+   "citations": 13,
    "collaboration": "DEAP"
   },
   {
@@ -985,7 +985,7 @@
    "doi": "10.1140/epjc/s10052-025-14196-9",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 16,
+   "citations": 17,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -1114,7 +1114,7 @@
    "doi": "10.1088/1748-0221/20/02/P02016",
    "comment": "44 pages, 25 figures, 1 table. Updated to match the published journal version",
    "category": "physics.ins-det",
-   "citations": 9,
+   "citations": 10,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -1141,7 +1141,7 @@
    "doi": "10.1088/1748-0221/19/12/P12005",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 79,
+   "citations": 81,
    "collaboration": "DUNE"
   },
   {
@@ -1242,7 +1242,7 @@
    "doi": "10.1038/s42005-024-01896-z",
    "comment": "13 pages, 4 figures, supplementary material (4 figures)",
    "category": "hep-ex",
-   "citations": 48,
+   "citations": 49,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -1607,7 +1607,7 @@
    "doi": "10.1140/epjc/s10052-023-11410-4",
    "comment": "24 pages, 12 figures, 1 table",
    "category": "hep-ex",
-   "citations": 39,
+   "citations": 40,
    "collaboration": "DarkSide-50"
   },
   {
@@ -1650,7 +1650,7 @@
    "doi": "10.1140/epjc/s10052-023-11430-0",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 25,
+   "citations": 26,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -1729,7 +1729,7 @@
    "doi": "10.1103/PhysRevD.107.112006",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 60,
+   "citations": 61,
    "collaboration": "Global Argon Dark Matter"
   },
   {
@@ -1782,7 +1782,7 @@
    "doi": "10.1103/PhysRevLett.130.101002",
    "comment": "6 pages, 2 figures",
    "category": "hep-ex",
-   "citations": 169,
+   "citations": 170,
    "collaboration": "DarkSide"
   },
   {
@@ -1809,7 +1809,7 @@
    "doi": "10.1103/PhysRevLett.130.101001",
    "comment": "7 pages, 3 figures",
    "category": "hep-ex",
-   "citations": 151,
+   "citations": 152,
    "collaboration": "DarkSide"
   },
   {
@@ -1836,7 +1836,7 @@
    "doi": "10.1103/PhysRevD.107.063001",
    "comment": "11 pages, 12 figures",
    "category": "hep-ex",
-   "citations": 246,
+   "citations": 247,
    "collaboration": "DarkSide-50"
   },
   {
@@ -1990,7 +1990,7 @@
    "doi": "",
    "comment": "contribution to Snowmass 2021",
    "category": "hep-ex",
-   "citations": 141
+   "citations": 142
   },
   {
    "id": "2203.07700",
@@ -2172,7 +2172,7 @@
    "doi": "10.1103/PhysRevD.104.082005",
    "comment": "11 pages, 12 figures, 1 table",
    "category": "physics.ins-det",
-   "citations": 55,
+   "citations": 56,
    "collaboration": "DarkSide"
   },
   {
@@ -2226,7 +2226,7 @@
    "doi": "10.1140/epjc/s10052-021-09801-6",
    "comment": "19 pages, 19 figures, prepared for submission to EPJ C",
    "category": "physics.ins-det",
-   "citations": 33
+   "citations": 34
   },
   {
    "id": "2105.00599",
@@ -2252,7 +2252,7 @@
    "doi": "10.1140/epjc/s10052-021-09655-y",
    "comment": "20 pages, 8 figures, 4 tables, version 2 to match publication. Version 3 to reflect erratum regarding Section 2.2.1",
    "category": "hep-ex",
-   "citations": 359
+   "citations": 360
   },
   {
    "id": "2103.12202",
@@ -2493,7 +2493,7 @@
    "doi": "10.1088/1748-0221/15/02/P02024",
    "comment": "13 pages, 8 figures. Corresponding author: E. Sánchez García",
    "category": "astro-ph.IM",
-   "citations": 46,
+   "citations": 47,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -2574,7 +2574,7 @@
    "doi": "10.1103/PhysRevD.100.022004",
    "comment": "",
    "category": "astro-ph.CO",
-   "citations": 329,
+   "citations": 330,
    "collaboration": "DEAP"
   },
   {
@@ -2594,7 +2594,7 @@
    "doi": "10.1103/PhysRevD.98.062002",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 13
+   "citations": 14
   },
   {
    "id": "1802.07198",
@@ -2620,7 +2620,7 @@
    "doi": "10.1103/PhysRevD.98.102006",
    "comment": "17 pages, 13 figures. V3 changes: updates for clarity for publication, additional figure",
    "category": "astro-ph.CO",
-   "citations": 415,
+   "citations": 416,
    "collaboration": "DarkSide"
   },
   {
@@ -2647,7 +2647,7 @@
    "doi": "10.1103/PhysRevLett.121.111303",
    "comment": "replaced with published version",
    "category": "astro-ph.CO",
-   "citations": 342,
+   "citations": 344,
    "collaboration": "DarkSide"
   },
   {
@@ -2674,7 +2674,7 @@
    "doi": "10.1103/PhysRevLett.121.081307",
    "comment": "9 pages, 8 figures; submission accepted by journal",
    "category": "astro-ph.HE",
-   "citations": 710,
+   "citations": 712,
    "collaboration": "DarkSide"
   },
   {
@@ -2701,7 +2701,7 @@
    "doi": "10.1016/j.nima.2018.06.077",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 39,
+   "citations": 40,
    "collaboration": "DarkSide"
   },
   {
@@ -2728,7 +2728,7 @@
    "doi": "10.1016/j.astropartphys.2018.09.006",
    "comment": "minor corrections in version 2. 70 pages, 24 figures, to be submitted to Astroparticle Physics Journal",
    "category": "astro-ph.IM",
-   "citations": 155,
+   "citations": 156,
    "collaboration": "DEAP-3600"
   },
   {
@@ -2782,7 +2782,7 @@
    "doi": "10.1140/epjp/i2018-11973-4",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 568,
+   "citations": 569,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -2809,7 +2809,7 @@
    "doi": "10.1103/PhysRevLett.121.071801",
    "comment": "Accepted for publication in Physical Review Letters",
    "category": "astro-ph.CO",
-   "citations": 171,
+   "citations": 172,
    "collaboration": "DEAP-3600"
   },
   {
@@ -2959,7 +2959,7 @@
    "doi": "10.1088/1748-0221/12/12/T12004",
    "comment": "21 pages, 11 figures",
    "category": "physics.ins-det",
-   "citations": 28,
+   "citations": 29,
    "collaboration": "DarkSide"
   },
   {
@@ -3185,7 +3185,7 @@
    "doi": "10.1016/j.physletb.2015.03.012",
    "comment": "26 pages, 7 figures; updated figures and references, notably Fig. 7 has updated CDMSII curve; fixed typos; clarified some language and figures; updated references",
    "category": "astro-ph.CO",
-   "citations": 426,
+   "citations": 428,
    "collaboration": "DarkSide"
   },
   {
@@ -3212,7 +3212,7 @@
    "doi": "10.1103/PhysRevD.91.092007",
    "comment": "v2 to reflect published version",
    "category": "physics.ins-det",
-   "citations": 195,
+   "citations": 196,
    "collaboration": "SCENE"
   },
   {
@@ -3266,7 +3266,7 @@
    "doi": "10.1016/j.astropartphys.2013.08.004",
    "comment": "10 pages, 7 figures, Accepted for publication in Astroparticle Physics",
    "category": "astro-ph.IM",
-   "citations": 95,
+   "citations": 96,
    "collaboration": "DarkSide"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7625
+ "total_citations": 7660
 }
