@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T02:30:56Z",
+ "generated": "2026-12-15T08:39:17Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -233,7 +233,7 @@
    "doi": "",
    "comment": "35 pages, 24 figures. Updating text to reflect revisions during NIM submission. arXiv admin note: substantial text overlap with arXiv:2601.15255",
    "category": "hep-ex",
-   "citations": 1
+   "citations": 2
   },
   {
    "id": "2604.23966",
@@ -393,7 +393,7 @@
    "doi": "",
    "comment": "Corrected duplicate plot in Figure 15, appended author list. 41 pages, 30 figures",
    "category": "hep-ex",
-   "citations": 4,
+   "citations": 5,
    "collaboration": "DAMSA"
   },
   {
@@ -1964,7 +1964,7 @@
    "doi": "",
    "comment": "Contribution to Snowmass 2021. v2: includes endorsers and minor changes",
    "category": "hep-ph",
-   "citations": 207
+   "citations": 208
   },
   {
    "id": "2203.08084",
@@ -2252,7 +2252,7 @@
    "doi": "10.1140/epjc/s10052-021-09655-y",
    "comment": "20 pages, 8 figures, 4 tables, version 2 to match publication. Version 3 to reflect erratum regarding Section 2.2.1",
    "category": "hep-ex",
-   "citations": 361
+   "citations": 364
   },
   {
    "id": "2103.12202",
@@ -2305,7 +2305,7 @@
    "doi": "10.1140/epjc/s10052-021-09121-9",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 68,
+   "citations": 69,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -2574,7 +2574,7 @@
    "doi": "10.1103/PhysRevD.100.022004",
    "comment": "",
    "category": "astro-ph.CO",
-   "citations": 330,
+   "citations": 331,
    "collaboration": "DEAP"
   },
   {
@@ -2782,7 +2782,7 @@
    "doi": "10.1140/epjp/i2018-11973-4",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 569,
+   "citations": 570,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -3185,7 +3185,7 @@
    "doi": "10.1016/j.physletb.2015.03.012",
    "comment": "26 pages, 7 figures; updated figures and references, notably Fig. 7 has updated CDMSII curve; fixed typos; clarified some language and figures; updated references",
    "category": "astro-ph.CO",
-   "citations": 428,
+   "citations": 429,
    "collaboration": "DarkSide"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7666
+ "total_citations": 7676
 }
