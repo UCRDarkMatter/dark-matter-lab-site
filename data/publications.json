@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T08:39:17Z",
+ "generated": "2026-12-16T05:02:27Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -1836,7 +1836,7 @@
    "doi": "10.1103/PhysRevD.107.063001",
    "comment": "11 pages, 12 figures",
    "category": "hep-ex",
-   "citations": 247,
+   "citations": 248,
    "collaboration": "DarkSide-50"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7676
+ "total_citations": 7677
 }
