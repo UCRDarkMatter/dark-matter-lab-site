@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T20:19:16Z",
+ "generated": "2026-12-17T17:13:13Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -1703,7 +1703,7 @@
    "doi": "",
    "comment": "Submitted 30 pages, 11 figures, many references, Report of the CF1 Topical Group for Snowmass 2021",
    "category": "hep-ph",
-   "citations": 126
+   "citations": 127
   },
   {
    "id": "2209.01177",
@@ -2093,7 +2093,7 @@
    "doi": "10.21468/SciPostPhysCore.6.4.075",
    "comment": "Solicited community whitepaper for the Snowmass2021 process (Cosmic frontier, particle dark matter working group). 10 pages, 3 figures, many references. Comments welcome. v2: minor revisions based on comments",
    "category": "hep-ph",
-   "citations": 95
+   "citations": 96
   },
   {
    "id": "2203.00740",
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7684
+ "total_citations": 7686
 }
