@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono&family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261219b">
-<link rel="stylesheet" href="assets/signals.css?v=20261219b">
-<link rel="stylesheet" href="assets/thermo.css?v=20261219b">
+<link rel="stylesheet" href="assets/style.css?v=20261219c">
+<link rel="stylesheet" href="assets/signals.css?v=20261219c">
+<link rel="stylesheet" href="assets/thermo.css?v=20261219c">
 </head>
 <body>
-<script src="assets/site.js?v=20261219b"></script><!-- writes the header, menu and footer -->
+<script src="assets/site.js?v=20261219c"></script><!-- writes the header, menu and footer -->
 <main id="main">
   <div class="wrap page-title">
     <h1>Noble Liquid Properties <span class="beta">beta</span></h1>
@@ -114,6 +114,16 @@
         <div id="t-phase" class="tp-phase" aria-live="polite"></div>
         <div id="t-trans" class="sx-text"></div>
         <div id="t-props" class="sx-text"></div>
+        <h3 class="tp-h">Optical properties versus wavelength</h3>
+        <div class="sx-plot"><canvas id="t-opt-n" role="img" aria-label="Refractive index versus wavelength"></canvas><div class="sx-legend" id="t-opt-n-leg"></div></div>
+        <div class="sx-plot"><canvas id="t-opt-vg" role="img" aria-label="Group velocity versus wavelength"></canvas><div class="sx-legend" id="t-opt-vg-leg"></div></div>
+        <div class="sx-plot"><canvas id="t-opt-L" role="img" aria-label="Rayleigh scattering length versus wavelength"></canvas><div class="sx-legend" id="t-opt-L-leg"></div></div>
+        <p class="sx-note" id="t-optnote"></p>
+        <div class="sx-actions"><button type="button" class="btn" id="t-csv4">Download optical curves (CSV)</button></div>
+        <details class="sx-formula" open>
+          <summary>Comparison with measurements</summary>
+          <div id="t-datatab" class="sx-text" style="overflow-x:auto"></div>
+        </details>
         <h3 class="tp-h">Phase diagram</h3>
         <div class="sx-plot"><canvas id="t-pdplot" role="img" aria-label="Phase diagram"></canvas><div class="sx-legend" id="t-pdlegend"></div></div>
         <p class="sx-status" id="t-pdstatus"></p>
@@ -159,7 +169,7 @@
     </aside>
   </div>
 </main>
-<script src="assets/thermo-physics.js?v=20261219b"></script>
-<script src="assets/thermo.js?v=20261219b"></script>
+<script src="assets/thermo-physics.js?v=20261219c"></script>
+<script src="assets/thermo.js?v=20261219c"></script>
 </body>
 </html>

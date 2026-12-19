@@ -93,7 +93,13 @@
     var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     function okx(v) { return isFinite(v) && (!cfg.logx || v > 0); } function oky(v) { return isFinite(v) && (!cfg.logy || v > 0); }
     xs.forEach(function (s) { for (var i = 0; i < s.x.length; i++) if (okx(s.x[i]) && oky(s.y[i])) { x0 = Math.min(x0, s.x[i]); x1 = Math.max(x1, s.x[i]); y0 = Math.min(y0, s.y[i]); y1 = Math.max(y1, s.y[i]); } });
-    (cfg.points || []).forEach(function (p) { if (okx(p.x) && oky(p.y)) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); } });
+    (cfg.points || []).forEach(function (p) {
+      if (!okx(p.x) || !oky(p.y)) return;
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x);
+      var lo = p.yerr ? p.y - p.yerr[0] : p.y, hi = p.yerr ? p.y + p.yerr[1] : p.y;
+      if (p.lower) hi = p.y * (cfg.logy ? 1.5 : 1.05);
+      if (oky(lo)) y0 = Math.min(y0, lo); y1 = Math.max(y1, hi);
+    });
     if (cfg.xmin != null) x0 = cfg.xmin; if (cfg.xmax != null) x1 = cfg.xmax;
     if (!(x1 > x0)) { x1 = x0 * 1.1 + 1; x0 = x0 * 0.9 - (cfg.logx ? 0 : 1); }
     if (cfg.logy) { if (cfg.ymin == null) y0 = y0 / 1.6; if (cfg.ymax == null) y1 = y1 * 1.6; }
@@ -104,8 +110,8 @@
     var X = function (x) { return L + (lx(x) - lx(x0)) / (lx(x1) - lx(x0)) * pw; };
     var Y = function (y) { return T + ph - (ly(y) - ly(y0)) / (ly(y1) - ly(y0)) * ph; };
     c.font = '12px Roboto, sans-serif'; c.fillStyle = muted; c.strokeStyle = line; c.lineWidth = 1;
-    var xt = cfg.logx ? logTicks(x0, x1) : ticks(x0, x1, Math.max(3, Math.floor(pw / 90)));
-    xt.forEach(function (t) { var x = X(t); c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + ph); c.stroke(); c.textAlign = 'center'; c.fillText(tickLabel(t, cfg.logx), x, T + ph + 16); });
+    var xt = cfg.xticks ? cfg.xticks.filter(function (t) { return t >= x0 && t <= x1; }) : cfg.logx ? logTicks(x0, x1) : ticks(x0, x1, Math.max(3, Math.floor(pw / 90)));
+    xt.forEach(function (t) { var x = X(t); c.beginPath(); c.moveTo(x, T); c.lineTo(x, T + ph); c.stroke(); c.textAlign = 'center'; c.fillText(cfg.xticks ? String(t) : tickLabel(t, cfg.logx), x, T + ph + 16); });
     var yt = cfg.logy ? logTicks(y0, y1) : ticks(y0, y1, Math.max(3, Math.floor(ph / 55)));
     yt.forEach(function (t) { var y = Y(t); c.beginPath(); c.moveTo(L, y); c.lineTo(L + pw, y); c.stroke(); c.textAlign = 'right'; c.fillText(tickLabel(t, cfg.logy), L - 6, y + 4); });
     c.fillStyle = ink; c.textAlign = 'center'; c.fillText(cfg.xlab || '', L + pw / 2, H - 6);
@@ -129,9 +135,21 @@
     });
     (cfg.points || []).forEach(function (p) {
       if (!okx(p.x) || !oky(p.y)) return;
-      var px = X(p.x), py = Y(p.y);
-      c.beginPath(); c.arc(px, py, p.r || 4.5, 0, 2 * Math.PI); c.fillStyle = p.color || ink; c.fill();
-      c.lineWidth = 2; c.strokeStyle = css('--bg'); c.stroke();
+      var px = X(p.x), py = Y(p.y), r = p.r || 4.5, col = p.color || ink;
+      if (p.yerr) {            // vertical error bar with caps
+        var ya = Y(Math.max(p.y - p.yerr[0], cfg.logy ? p.y * 1e-3 : -Infinity)), yb = Y(p.y + p.yerr[1]);
+        c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, ya); c.lineTo(px, yb); c.moveTo(px - 4, ya); c.lineTo(px + 4, ya); c.moveTo(px - 4, yb); c.lineTo(px + 4, yb); c.stroke();
+      }
+      if (p.lower) {           // lower limit: arrow pointing up
+        c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, py); c.lineTo(px, py - 18); c.moveTo(px - 4, py - 13); c.lineTo(px, py - 18); c.lineTo(px + 4, py - 13); c.stroke();
+      }
+      c.beginPath();
+      if (p.shape === 'square') c.rect(px - r * 0.85, py - r * 0.85, r * 1.7, r * 1.7);
+      else if (p.shape === 'diamond') { c.moveTo(px, py - r * 1.2); c.lineTo(px + r * 1.2, py); c.lineTo(px, py + r * 1.2); c.lineTo(px - r * 1.2, py); c.closePath(); }
+      else if (p.shape === 'triangle') { c.moveTo(px, py - r * 1.2); c.lineTo(px + r * 1.1, py + r * 0.8); c.lineTo(px - r * 1.1, py + r * 0.8); c.closePath(); }
+      else c.arc(px, py, r, 0, 2 * Math.PI);
+      c.fillStyle = col; c.fill();
+      c.lineWidth = 1.5; c.strokeStyle = css('--bg'); c.stroke();
       if (p.label) {
         c.fillStyle = ink; c.font = '12px Roboto, sans-serif';
         var right = p.anchor === 'left' || px > L + pw - c.measureText(p.label).width - 14, below = p.below;
@@ -147,6 +165,12 @@
         if (!s.name) return;
         var it = el('span', 'sx-key'), sw = el('i'); sw.style.borderColor = s.color || color(k); if (s.dash) sw.style.borderTopStyle = 'dashed';
         it.appendChild(sw); it.appendChild(document.createTextNode(s.name)); cfg.legend.appendChild(it);
+      });
+      var seen = {};
+      (cfg.points || []).forEach(function (p) {           // data points with a name get a legend entry
+        if (!p.name || seen[p.name] || !okx(p.x) || !oky(p.y)) return; seen[p.name] = 1;
+        var it = el('span', 'sx-key'), sw = el('b', 'tp-dot' + (p.shape ? ' tp-' + p.shape : '')); sw.style.background = p.color || ink;
+        it.appendChild(sw); it.appendChild(document.createTextNode(p.name)); cfg.legend.appendChild(it);
       });
     }
     cv._plot = { cfg: cfg, X: X, Y: Y, x0: x0, x1: x1, L: L, pw: pw, T: T, ph: ph, series: xs, lx: lx };
@@ -340,6 +364,8 @@
     var pt = propTable(cols, st.lam); S.table = pt.csv;
     $('#t-props').innerHTML = pt.html;
     S.diagramKey = null;
+    opticsPanel();
+    dataTable();
     drawDiagram();
     sweep();
   }
@@ -456,6 +482,117 @@
       });
     }
     step();
+  }
+
+  /* ---------------------------------------------------------------- optics vs wavelength, with data */
+  // Measurements. kind: 'n' refractive index, 'vg' group velocity (cm/ns), 'L' Rayleigh scattering length (cm).
+  // derived: inferred from another measurement through a model; lower: an attenuation length, which includes absorption and
+  // is therefore a lower limit on the scattering length.
+  var SS_WL = [643.9, 578.0, 546.1, 508.6, 475.3, 435.8, 406.3, 365.0, 361.2];
+  var SS_AR = { 83.81: [1.2321, 1.2328, 1.2334, 1.2341, 1.2349, 1.2361, 1.2372, 1.2392, 1.2395], 86.0: [1.2295, 1.2303, 1.2308, 1.2316, 1.2324, 1.2336, 1.2347, 1.2367, 1.2370],
+                88.0: [1.2274, 1.2282, 1.2287, 1.2295, 1.2303, 1.2315, 1.2326, 1.2346, 1.2349], 90.0: [1.2256, 1.2264, 1.2269, 1.2277, 1.2285, 1.2297, 1.2308, 1.2331, 1.2326] };
+  var DATA = {
+    Ar: [
+      { kind: 'vg', lam: 127, band: 3, T: 89, v: 13.40, e: [0.05, 0.05], ref: 'Babicz et al., arXiv:2002.09346', note: 'time of flight of scintillation light, 1/v_g = 7.46 ± 0.03 ns/m', shape: 'square' },
+      { kind: 'n', lam: 128, T: 89, v: 1.357, e: [0.001, 0.001], derived: true, ref: 'Babicz et al. 2020', note: 'derived from their v_g with a dispersion model', shape: 'square' },
+      { kind: 'n', lam: 127, T: 89, v: 1.364, e: [0.005, 0.005], derived: true, ref: 'Westerdale et al., arXiv:2312.07712', note: 'derived from the Babicz v_g with the visible data', shape: 'diamond' },
+      { kind: 'L', lam: 128, T: 89, v: 99.9, e: [0.8, 0.8], derived: true, ref: 'Babicz et al. 2020', note: 'derived from v_g', shape: 'square' },
+      { kind: 'L', lam: 128, T: 87.3, v: 99.98, e: [4.52, 3.56], ref: 'CCM, arXiv:2507.08887', note: 'fitted in situ in a 10-t LAr detector', shape: 'triangle' },
+      { kind: 'L', lam: 128, T: 87, v: 66, e: [3, 3], lower: true, ref: 'Ishida et al., NIM A 384 (1997) 380', note: 'attenuation length (scattering + absorption)', shape: 'circle' }
+    ],
+    Xe: [
+      { kind: 'n', lam: 178, T: 170, v: 1.69, e: [0.02, 0.02], ref: 'Solovov et al., NIM A 516 (2004) 462', note: 'direct measurement', shape: 'square' },
+      { kind: 'L', lam: 178, T: 170, v: 36.4, e: [1.8, 1.8], lower: true, ref: 'Solovov et al. 2004', note: 'attenuation length', shape: 'square' },
+      { kind: 'L', lam: 178, T: 165, v: 29, e: [2, 2], lower: true, ref: 'Ishida et al. 1997', note: 'attenuation length', shape: 'circle' }
+    ]
+  };
+  // Liquid-xenon Sellmeier fit of Grace et al. (arXiv:1502.04213) to Sinnock & Smith's visible data and the Solovov point (triple point)
+  var GRACE_XE = { T: 162.35, a0: 1.5, aUV: 0.38, aIR: 0.009, lUV: 146.9, lIR: 827.0 };
+  function satLiquid(sp, T) { var s = P.satT(sp, T); return s ? s.L : null; }
+  function modelAt(sp, kind, lam, T) {
+    var st = satLiquid(sp, T); if (!st) return NaN;
+    var o = P.optics(st, lam, 'liq');
+    return kind === 'n' ? o.n : kind === 'vg' ? o.vg * 1e-7 : o.Lray * 100;
+  }
+  function pureSpecies(x) { for (var i = 0; i < 3; i++) if (x[i] >= 0.999) return C[i]; return null; }
+  var KINDS = [['n', 'Refractive index', ''], ['vg', 'Group velocity', 'cm/ns'], ['L', 'Rayleigh scattering length', 'cm']];
+  function opticsPanel() {
+    var cols = (S.cols || []).filter(function (c) { return c.st && !c.st.solid; });
+    var note = $('#t-optnote');
+    if (!cols.length) { ['#t-opt-n', '#t-opt-vg', '#t-opt-L'].forEach(function (id) { plot($(id), { series: [], empty: 'No fluid phase at this state' }); }); note.textContent = ''; return; }
+    var lmin = 0; C.forEach(function (c, i) { if (cols[0].x[i] > 1e-3) lmin = Math.max(lmin, P.lamMin(c)); });
+    lmin = Math.max(Math.ceil(lmin), 100);
+    var lam = []; for (var l = lmin; l <= 700; l += (l < 200 ? 0.5 : 2)) lam.push(l);
+    var series = { n: [], vg: [], L: [] }, sp = pureSpecies(cols[0].x), liquid = cols[0].ph === 'liq' || (cols[0].st.rho > P.reducing(cols[0].x).rhor);
+    cols.forEach(function (c, k) {
+      var y = { n: [], vg: [], L: [] };
+      lam.forEach(function (l) { var o = P.optics(c.st, l, c.ph === 'auto' ? null : c.ph); y.n.push(o.n); y.vg.push(o.vg * 1e-7); y.L.push(o.Lray * 100); });
+      KINDS.forEach(function (q) { series[q[0]].push({ name: 'This state' + (cols.length > 1 ? ': ' + c.name.toLowerCase() : '') + ' (' + tStr(S.T) + ')', x: lam, y: y[q[0]], color: color(k), dash: k ? [6, 3] : null }); });
+    });
+    var pts = { n: [], vg: [], L: [] }, dcol = dark() ? '#e9edf2' : '#222';
+    if (sp && liquid && DATA[sp]) {
+      DATA[sp].forEach(function (d) {
+        if (d.lam < lmin) return;
+        pts[d.kind].push({ x: d.lam, y: d.v, yerr: d.e, lower: d.lower, shape: d.shape, color: d.derived ? color(4) : d.lower ? color(3) : dcol, r: 4.5,
+                           name: d.ref.split(',')[0] + (d.derived ? ' (derived)' : d.lower ? ' (attenuation, lower limit)' : '') });
+      });
+      if (sp === 'Ar') {          // Sinnock & Smith at the temperature closest to this state, and the model at that temperature
+        var Ts = Object.keys(SS_AR).map(Number), Tn = Ts.reduce(function (a, b) { return Math.abs(b - S.T) < Math.abs(a - S.T) ? b : a; });
+        SS_AR[Tn].forEach(function (v, i) { pts.n.push({ x: SS_WL[i], y: v, yerr: [1e-4, 1e-4], color: dcol, r: 3.5, name: 'Sinnock & Smith 1969, ' + Tn + ' K' }); });
+        if (Math.abs(Tn - S.T) > 0.3 || cols[0].ph !== 'liq') {
+          var stT = satLiquid('Ar', Tn), yy = lam.map(function (l) { return P.optics(stT, l, 'liq').n; });
+          series.n.push({ name: 'Model, saturated liquid at ' + Tn + ' K', x: lam, y: yy, color: color(1), dash: [2, 3], width: 1.5 });
+        }
+        // the same model at the VUV measurements' temperature, for the group velocity and scattering length
+        var st89 = satLiquid('Ar', 89);
+        if (Math.abs(S.T - 89) > 0.3) {
+          series.vg.push({ name: 'Model, saturated liquid at 89 K', x: lam, y: lam.map(function (l) { return P.optics(st89, l, 'liq').vg * 1e-7; }), color: color(1), dash: [2, 3], width: 1.5 });
+          series.L.push({ name: 'Model, saturated liquid at 89 K', x: lam, y: lam.map(function (l) { return P.optics(st89, l, 'liq').Lray * 100; }), color: color(1), dash: [2, 3], width: 1.5 });
+        }
+      }
+      if (sp === 'Xe') {
+        var g = GRACE_XE, stg = satLiquid('Xe', Math.max(g.T, P.fluids().Xe.Tt + 0.01));
+        series.n.push({ name: 'Sellmeier fit to Sinnock & Smith + Solovov (Grace et al., arXiv:1502.04213), ' + g.T + ' K', x: lam, y: lam.map(function (l) {
+          var l2 = l * l, e = g.a0 + g.aUV * l2 / (l2 - g.lUV * g.lUV) + g.aIR * l2 / (l2 - g.lIR * g.lIR); return e > 1 ? Math.sqrt(e) : NaN; }), color: color(2), dash: [6, 3], width: 1.5 });
+        if (Math.abs(S.T - 170) > 0.3) {
+          var st170 = satLiquid('Xe', 170);
+          series.n.push({ name: 'Model, saturated liquid at 170 K', x: lam, y: lam.map(function (l) { return P.optics(st170, l, 'liq').n; }), color: color(1), dash: [2, 3], width: 1.5 });
+          series.L.push({ name: 'Model, saturated liquid at 170 K', x: lam, y: lam.map(function (l) { return P.optics(st170, l, 'liq').Lray * 100; }), color: color(1), dash: [2, 3], width: 1.5 });
+        }
+      }
+    }
+    var common = { xlab: 'Wavelength (nm, logarithmic scale)', xname: 'λ', xmin: lmin, xmax: 700, alwaysLegend: true, height: 300, logx: true,
+                   xticks: [110, 120, 130, 140, 150, 175, 200, 250, 300, 400, 500, 700] };
+    function nmax(arr) { var m = 0; arr.forEach(function (s) { s.y.forEach(function (v, i) { if (s.x[i] >= Math.max(lmin, 115) && isFinite(v)) m = Math.max(m, v); }); }); return m; }
+    plot($('#t-opt-n'), Object.assign({}, common, { series: series.n, points: pts.n, ylab: 'Refractive index n', legend: $('#t-opt-n-leg'), ymax: Math.min(nmax(series.n) * 1.01, 2.2) }));
+    plot($('#t-opt-vg'), Object.assign({}, common, { series: series.vg, points: pts.vg, ylab: 'Group velocity (cm/ns)', legend: $('#t-opt-vg-leg'), ymin: 0 }));
+    plot($('#t-opt-L'), Object.assign({}, common, { series: series.L, points: pts.L, ylab: 'Rayleigh scattering length (cm)', logy: true, legend: $('#t-opt-L-leg') }));
+    S.optcurves = { lam: lam, series: series };
+    note.innerHTML = sp && liquid && DATA[sp] ? 'Points: measurements (black), values derived from a measurement through a model (pink), and attenuation lengths (yellow, with an arrow), which include absorption and are therefore lower limits on the scattering length. Dotted curves: the model at the temperature of the measurements.' :
+      (sp && !liquid ? 'Measurements are shown for the liquid; this state is a ' + esc(cols[0].name.toLowerCase()) + '.' : 'Measurements are shown for pure liquid argon and xenon.');
+  }
+  // comparison of the model with every measurement, at the conditions of the measurement
+  function dataTable() {
+    var rows = [], sel = $('#t-ardisp').value;
+    function cell(v, d) { return isFinite(v) ? fmt(v, d) : '–'; }
+    function row(sp, d, model) {
+      var dev = d.lower ? (model >= d.v ? 'consistent (≥ limit)' : 'below the limit') :
+        (function () { var e = model > d.v ? d.e[1] : d.e[0], z = (model - d.v) / e; return (z >= 0 ? '+' : '−') + fmt(Math.abs(z), 2) + 'σ'; })();
+      rows.push('<tr><td>' + SYM[sp] + ', ' + { n: 'n', vg: 'v<sub>g</sub> (cm/ns)', L: 'L<sub>Rayleigh</sub> (cm)' }[d.kind] + '</td><td class="num">' + d.lam + ' nm, ' + d.T + ' K</td><td class="num">' +
+        (d.lower ? '≥ ' : '') + fmt(d.v, 4) + (d.e[0] === d.e[1] ? ' ± ' + fmt(d.e[0], 2) : ' +' + fmt(d.e[1], 3) + '/−' + fmt(d.e[0], 3)) + '</td><td class="num">' + cell(model, 4) + '</td><td class="num">' + dev + '</td><td>' + esc(d.ref) +
+        '<br><span class="tp-g">' + esc(d.note) + (d.derived ? '; not independent of the model inputs' : '') +
+        (d.band ? '; emission band ' + d.lam + ' ± ' + d.band + ' nm, over which the model varies from ' + fmt(modelAt(sp, d.kind, d.lam - d.band, d.T), 4) + ' to ' + fmt(modelAt(sp, d.kind, d.lam + d.band, d.T), 4) : '') + '</span></td></tr>');
+    }
+    ['Ar', 'Xe'].forEach(function (sp) { DATA[sp].forEach(function (d) { row(sp, d, modelAt(sp, d.kind, d.lam, d.T)); }); });
+    // Sinnock & Smith: rms deviation at each temperature
+    Object.keys(SS_AR).sort(function (a, b) { return a - b; }).forEach(function (Tk) {
+      var T = +Tk, st = satLiquid('Ar', T), s2 = 0, mx = 0;
+      SS_AR[Tk].forEach(function (v, i) { var dn = P.optics(st, SS_WL[i], 'liq').n - v; s2 += dn * dn; mx = Math.max(mx, Math.abs(dn)); });
+      rows.push('<tr><td>Ar, n</td><td class="num">361–644 nm, ' + T + ' K</td><td class="num">9 values ± 0.0001</td><td class="num">rms Δn = ' + fmt(Math.sqrt(s2 / 9) * 1e4, 2) + '×10⁻⁴</td><td class="num">max ' + fmt(mx / 1e-4, 2) + 'σ</td><td>Sinnock &amp; Smith, Phys. Rev. 181 (1969) 1297<br><span class="tp-g">used in the fit of the argon dispersion</span></td></tr>');
+    });
+    $('#t-datatab').innerHTML = '<table class="sx-table"><thead><tr><th>Quantity</th><th class="num">Conditions</th><th class="num">Measured</th><th class="num">Model</th><th class="num">Model − data</th><th>Source</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+      '<p class="sx-note">Model: saturated liquid at the stated temperature; argon dispersion model “' + esc($('#t-ardisp').selectedOptions[0].textContent) + '”. The argon n(127–128 nm) values and the Sinnock &amp; Smith data were used to fit the argon dispersion, so agreement with them is not a test. ' +
+      'The independent tests are the group velocity, the in-situ scattering length and, for xenon, the refractive index at 178 nm. The xenon dispersion is the density-scaled gas formula, with no liquid data in the fit.</p>';
   }
 
   /* ---------------------------------------------------------------- phase diagrams */
@@ -649,13 +786,20 @@
       download('noble_properties.csv', ['property'].concat(S.cols.map(function (c) { return c.name; }), ['unit']), S.table,
         ['Noble Liquid Properties, dark-matter.ucr.edu/Thermo.html', 'T = ' + S.T + ' K, p = ' + S.p + ' Pa, composition ' + compStr(S.x) + ', wavelength ' + S.lam + ' nm', 'Phase: ' + S.ps.phase]);
     });
+    $('#t-csv4').addEventListener('click', function () {
+      var o = S.optcurves; if (!o) return;
+      var hdr = ['wavelength (nm)'], cols = [];
+      ['n', 'vg', 'L'].forEach(function (k) { o.series[k].forEach(function (s) { hdr.push({ n: 'n', vg: 'v_g (cm/ns)', L: 'L_Rayleigh (cm)' }[k] + ': ' + s.name); cols.push(s.y); }); });
+      download('noble_optics_vs_wavelength.csv', hdr, o.lam.map(function (l, i) { return [l].concat(cols.map(function (c) { return c[i]; })); }),
+        ['Noble Liquid Properties, dark-matter.ucr.edu/Thermo.html', 'Composition: ' + compStr(S.x) + ', T = ' + S.T + ' K, p = ' + S.p + ' Pa']);
+    });
     $('#t-csv3').addEventListener('click', function () {
       if (!S.pdcsv) return;
       download('noble_phase_diagram.csv', S.pdcsv.header, S.pdcsv.rows, ['Noble Liquid Properties, dark-matter.ucr.edu/Thermo.html', 'Units: K and Pa']);
     });
     var rt = null;
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (S.curve) sweep(); drawDiagram(); }, 200); });
-    if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { sweep(); drawDiagram(); });
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (S.curve) sweep(); drawDiagram(); opticsPanel(); }, 200); });
+    if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { sweep(); drawDiagram(); opticsPanel(); });
     run();
   }
 

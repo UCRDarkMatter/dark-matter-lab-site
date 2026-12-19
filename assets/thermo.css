@@ -11,3 +11,6 @@
 .tp-warn { color: #b3261e; font-size: .88rem; margin: .3rem 0; }
 @media (prefers-color-scheme: dark) { .tp-warn { color: #ff8a80; } }
 html[data-theme="dark"] .tp-warn { color: #ff8a80; }
+.tp-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; }
+.tp-dot.tp-square { border-radius: 1px; } .tp-dot.tp-diamond { border-radius: 1px; transform: rotate(45deg) scale(.85); }
+.tp-dot.tp-triangle { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
