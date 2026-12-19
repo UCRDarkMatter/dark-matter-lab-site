@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noble Liquid Properties (beta) · Dark Matter and Neutrino Lab</title>
+<meta name="description" content="Thermodynamic and optical properties of argon, xenon, nitrogen and their mixtures: phase diagrams, boiling and freezing points, density, compressibility, refractive index, group velocity and Rayleigh scattering length.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono&family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,300;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261219a">
+<link rel="stylesheet" href="assets/signals.css?v=20261219a">
+<link rel="stylesheet" href="assets/thermo.css?v=20261219a">
+</head>
+<body>
+<script src="assets/site.js?v=20261219a"></script><!-- writes the header, menu and footer -->
+<main id="main">
+  <div class="wrap page-title">
+    <h1>Noble Liquid Properties <span class="beta">beta</span></h1>
+    <p class="lede">Thermodynamic and optical properties of argon, xenon, nitrogen and their mixtures. Set the temperature, pressure and
+      composition to get the phase, the boiling and freezing points, the density and compressibility, and the refractive index, group
+      velocity and Rayleigh scattering length at any wavelength, with phase diagrams and property curves you can download.</p>
+  </div>
+
+  <div class="wrap sx">
+    <p class="sx-doclink">Physics explainer for graduate students: <a href="docs/thermo/thermo.pdf">Equations of state, phase equilibria and light scattering in noble liquids (PDF)</a></p>
+    <div class="sx-layout">
+      <form class="sx-controls" id="t-form" onsubmit="return false">
+        <fieldset><legend>Composition</legend>
+          <div class="sx-seg" role="radiogroup" aria-label="Composition basis">
+            <label><input type="radio" name="t-basis" value="mole" checked> Mole basis</label>
+            <label><input type="radio" name="t-basis" value="mass"> Mass basis</label>
+          </div>
+          <div class="sx-grid3">
+            <label>Argon <input type="text" inputmode="decimal" id="t-xAr" value="1"></label>
+            <label>Xenon <input type="text" inputmode="decimal" id="t-xXe" value="0"></label>
+            <label>Nitrogen <input type="text" inputmode="decimal" id="t-xN2" value="0"></label>
+          </div>
+          <p class="sx-note">Amounts are normalised, so Ar = 1, N₂ = 10e-6 means 10 ppm of nitrogen in argon.</p>
+          <label class="sx-field">Examples <select id="t-preset">
+            <option value="">Choose…</option>
+            <option value="Ar">Liquid argon at 1 atm</option>
+            <option value="Xe">Liquid xenon at 2 bar</option>
+            <option value="N2">Liquid nitrogen at 1 atm</option>
+            <option value="ArN2">Argon with 10 ppm nitrogen</option>
+            <option value="ArXe">Argon doped with 100 ppm xenon</option>
+            <option value="ArN2air">Argon with 5% nitrogen (two-phase example)</option>
+            <option value="GAr">Argon gas at room temperature</option>
+          </select></label>
+        </fieldset>
+        <fieldset><legend>State</legend>
+          <div class="sx-grid2">
+            <label>Temperature <input type="number" id="t-T" value="87" step="any"></label>
+            <label>Unit <select id="t-Tu"><option value="K" selected>K</option><option value="C">°C</option></select></label>
+            <label>Pressure <input type="number" id="t-P" value="1.01325" step="any" min="0"></label>
+            <label>Unit <select id="t-Pu"><option value="bar" selected>bar</option><option value="atm">atm</option><option value="kPa">kPa</option><option value="MPa">MPa</option><option value="psia">psia</option><option value="Torr">Torr</option></select></label>
+          </div>
+          <div class="sx-btnrow">
+            <button type="button" class="btn sx-small-btn" id="t-bub">Set T to the boiling (bubble) point</button>
+            <button type="button" class="btn sx-small-btn" id="t-sub1">Subcool by 1 K</button>
+          </div>
+        </fieldset>
+        <fieldset><legend>Light</legend>
+          <label class="sx-field">Wavelength <span class="sx-unit"><input type="number" id="t-lam" value="128" min="90" max="3000" step="any"> nm</span></label>
+          <div class="sx-seg" aria-label="Common wavelengths">
+            <button type="button" class="linkbtn" data-lam="128">128 (Ar)</button>
+            <button type="button" class="linkbtn" data-lam="175">175 (Xe)</button>
+            <button type="button" class="linkbtn" data-lam="420">420 (TPB)</button>
+            <button type="button" class="linkbtn" data-lam="589.3">589 (Na D)</button>
+          </div>
+          <label class="sx-field">Argon dispersion model <select id="t-ardisp">
+            <option value="deap" selected>DEAP-3600: atomic UV pole at 106.7 nm</option>
+            <option value="free">Fitted effective UV pole (87 nm)</option>
+          </select></label>
+          <p class="sx-note">Both argon models pass through n = 1.364 at 127 nm, the value implied by the measured group velocity; they differ in how they get there from the visible data (see the explainer).</p>
+        </fieldset>
+        <fieldset><legend>Property curve</legend>
+          <label class="sx-field">Plot <select id="t-y"></select></label>
+          <label class="sx-field">Against <select id="t-xax">
+            <option value="T" selected>Temperature (at this pressure)</option>
+            <option value="P">Pressure (at this temperature)</option>
+            <option value="lam">Wavelength</option>
+            <option value="x">Fraction of a dopant</option>
+          </select></label>
+          <label class="sx-field" id="t-dop-wrap" hidden>Dopant <select id="t-dop"><option value="Xe">Xenon</option><option value="N2" selected>Nitrogen</option><option value="Ar">Argon</option></select></label>
+          <div class="sx-grid2">
+            <label>From <input type="number" id="t-x0" step="any"></label>
+            <label>To <input type="number" id="t-x1" step="any"></label>
+          </div>
+          <label class="sx-check"><input type="checkbox" id="t-logy"> Logarithmic y axis</label>
+        </fieldset>
+        <fieldset><legend>Phase diagram</legend>
+          <div class="sx-seg" role="radiogroup" aria-label="Phase diagram">
+            <label><input type="radio" name="t-pd" value="pt" checked> Pressure–temperature</label>
+            <label><input type="radio" name="t-pd" value="tx"> Temperature–composition</label>
+          </div>
+          <label class="sx-field" id="t-pair-wrap" hidden>Pair <select id="t-pair">
+            <option value="Ar|N2" selected>Argon – nitrogen</option>
+            <option value="Ar|Xe">Argon – xenon</option>
+            <option value="N2|Xe">Nitrogen – xenon</option>
+          </select></label>
+          <div class="sx-grid2" id="t-pd-range">
+            <label>T min (K) <input type="number" id="t-pdT0" step="any" placeholder="auto"></label>
+            <label>T max (K) <input type="number" id="t-pdT1" step="any" placeholder="auto"></label>
+            <label id="t-pdP0-l">p min <input type="number" id="t-pdP0" step="any" placeholder="auto"></label>
+            <label id="t-pdP1-l">p max <input type="number" id="t-pdP1" step="any" placeholder="auto"></label>
+          </div>
+          <p class="sx-note" id="t-pd-note">Pressures in the unit chosen above. Leave blank for automatic ranges.</p>
+        </fieldset>
+      </form>
+
+      <div class="sx-output">
+        <div id="t-phase" class="tp-phase" aria-live="polite"></div>
+        <div id="t-trans" class="sx-text"></div>
+        <div id="t-props" class="sx-text"></div>
+        <h3 class="tp-h">Phase diagram</h3>
+        <div class="sx-plot"><canvas id="t-pdplot" role="img" aria-label="Phase diagram"></canvas><div class="sx-legend" id="t-pdlegend"></div></div>
+        <p class="sx-status" id="t-pdstatus"></p>
+        <h3 class="tp-h">Property curve</h3>
+        <div class="sx-plot"><canvas id="t-plot" role="img" aria-label="Property curve"></canvas><div class="sx-legend" id="t-legend"></div></div>
+        <div class="sx-actions">
+          <button type="button" class="btn" id="t-csv">Download curve (CSV)</button>
+          <button type="button" class="btn" id="t-csv2">Download property table (CSV)</button>
+          <button type="button" class="btn" id="t-csv3">Download phase diagram (CSV)</button>
+          <span class="sx-status" id="t-status"></span>
+        </div>
+        <details class="sx-formula" id="t-formulas">
+          <summary>Formulas and models</summary>
+          <dl>
+            <dt>Pure fluids</dt>
+            <dd>Reference equations of state in the reduced Helmholtz energy α(δ, τ) = α⁰ + αʳ, δ = ρ/ρ<sub>c</sub>, τ = T<sub>c</sub>/T: argon (Tegeler, Span &amp; Wagner 1999), xenon (Lemmon &amp; Span 2006), nitrogen (Span <i>et al.</i> 2000). Every property is a derivative of α, e.g. p = ρRT(1 + δαʳ<sub>δ</sub>) and κ<sub>T</sub> = 1/[ρ²RT(1 + 2δαʳ<sub>δ</sub> + δ²αʳ<sub>δδ</sub>)]. Saturation from equal pressure and Gibbs energy in the two phases.</dd>
+            <dt>Mixtures (single phase)</dt>
+            <dd>Multi-fluid model as in GERG-2008: αʳ(δ, τ, x) = Σ xᵢ αʳᵢ(δ, τ), with δ = ρ/ρ<sub>r</sub>(x) and τ = T<sub>r</sub>(x)/T from quadratic reducing functions. Ar–N₂ uses the parameters of the EOS-CG model (Gernert &amp; Span 2016); Ar–Xe and N₂–Xe have no fitted values and use β = γ = 1.</dd>
+            <dt>Phase equilibria with mixtures or solids</dt>
+            <dd>The solid–liquid–vapour equation of state of Yokozeki, p = RT/(v − b) · (v − d)/(v − c) − a/v², with the parameters and mixing rules of Campestrini <i>et al.</i>, Fluid Phase Equilib. 379 (2014) 139. Each transition temperature is shifted by the composition-weighted difference between the reference and SLV pure-fluid lines, so mixtures join smoothly onto the pure-fluid values. Melting lines: Tegeler (Ar), Span (N₂), Simon equation of Ferreira &amp; Lobo 2008 (Xe).</dd>
+            <dt>Refractive index</dt>
+            <dd>Lorentz–Lorenz: (n² − 1)/(n² + 2) = ρ Σ xᵢ Aᵢ(λ), with molar refractivities Aᵢ from the dilute-gas dispersion (Bideau-Mehu <i>et al.</i> 1981 for Ar and Xe, Peck &amp; Khanna 1966 for N₂); for argon, interpolated in density to a liquid-phase Sellmeier fit to Sinnock &amp; Smith (1969) and n(127 nm) = 1.364. Group velocity v<sub>g</sub> = c/(n − λ dn/dλ).</dd>
+            <dt>Rayleigh scattering</dt>
+            <dd>Einstein–Smoluchowski: 1/L = (8π³/3λ⁴) [k<sub>B</sub>T κ<sub>T</sub> (ρ ∂ε/∂ρ)² F<sub>K</sub> + (1/ρ<sub>N</sub>) Σ (∂ε/∂xᵢ)(∂ε/∂xⱼ) RT (G⁻¹)ᵢⱼ], with ρ ∂ε/∂ρ = (ε − 1)(ε + 2)/3, the King factor F<sub>K</sub> for N₂, and G the Hessian of the molar Gibbs energy in the mole fractions (concentration fluctuations).</dd>
+            <dt>Transport and surface tension</dt>
+            <dd>Viscosity and thermal conductivity tabulated from the reference correlations in CoolProp (Lemmon &amp; Jacobsen 2004; Velliadou <i>et al.</i> 2021; Huber <i>et al.</i> 2024); mixtures are mole-fraction weighted at equal reduced density (indicative). Surface tension: Mulero <i>et al.</i> 2012.</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
+
+    <aside class="sx-about">
+      <h2>About the data and methods</h2>
+      <p>Pure-fluid properties come from the same reference equations of state used by NIST REFPROP and CoolProp; the coefficients are
+        read from CoolProp's fluid files by <a href="https://github.com/UCRDarkMatter/dark-matter-lab-site/blob/main/tools/thermo/build_fluids.py">tools/thermo/build_fluids.py</a>
+        and evaluated in your browser by <a href="https://github.com/UCRDarkMatter/dark-matter-lab-site/blob/main/assets/thermo-physics.js">assets/thermo-physics.js</a>.
+        Within their ranges they are accurate to about 0.02–0.2% in density. Mixture equilibria and anything involving a solid rest on a much
+        simpler model (one equation for solid, liquid and vapour), so treat freezing points of mixtures, solid compositions and solid
+        densities as estimates, good to a few tenths of a kelvin for Ar–N₂ and less certain for mixtures with xenon. Optical constants of
+        the liquids are known best in the visible; the vacuum-ultraviolet values rest on few measurements and the page says when a
+        wavelength is outside a formula's range or is absorbed. The scintillation optical model for argon follows
+        Westerdale <i>et al.</i>, <a href="https://arxiv.org/abs/2312.07712">arXiv:2312.07712</a>.</p>
+    </aside>
+  </div>
+</main>
+<script src="assets/thermo-physics.js?v=20261219a"></script>
+<script src="assets/thermo.js?v=20261219a"></script>
+</body>
+</html>

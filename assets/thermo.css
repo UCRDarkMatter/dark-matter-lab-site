@@ -1,0 +1,13 @@
+/* Noble Liquid Properties (Thermo.html); builds on signals.css */
+.tp-phase { border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: var(--radius); background: var(--surface); padding: .6rem .9rem; margin: 0 0 .8rem; }
+.tp-phase b.tp-ph { font-size: 1.15rem; }
+.tp-phase .sx-note { margin: .25rem 0 0; }
+.tp-h { font-size: 1.1rem; margin: 1.2rem 0 .4rem; }
+.sx-btnrow { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
+.linkbtn { font: inherit; font-size: .88rem; background: none; border: 1px solid var(--line); border-radius: 99px; padding: .15rem .6rem; color: var(--link); cursor: pointer; }
+.linkbtn:hover { border-color: var(--link); }
+.sx-table td.tp-g { color: var(--muted); font-size: .82rem; }
+.tp-cols th.num { text-align: right; }
+.tp-warn { color: #b3261e; font-size: .88rem; margin: .3rem 0; }
+@media (prefers-color-scheme: dark) { .tp-warn { color: #ff8a80; } }
+html[data-theme="dark"] .tp-warn { color: #ff8a80; }

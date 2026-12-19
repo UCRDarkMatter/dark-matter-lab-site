@@ -16,6 +16,13 @@
    "siteLabel": "Open the explorer"
   },
   {
+   "name": "Noble Liquid Properties",
+   "beta": true,
+   "site": "Thermo.html",
+   "text": "Thermodynamic and optical properties of argon, xenon, nitrogen and their mixtures: phase diagrams, boiling and freezing points, density and compressibility, refractive index, group velocity and Rayleigh scattering length.",
+   "siteLabel": "Open the calculator"
+  },
+  {
    "name": "NeuCBOT",
    "repo": "shawest/neucbot",
    "url": "https://github.com/shawest/neucbot",

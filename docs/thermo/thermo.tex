@@ -1,0 +1,301 @@
+\input{preamble}
+\title{Equations of state, phase equilibria and light scattering in noble liquids}
+\author{UCR Dark Matter and Neutrino Lab}
+\date{December 2026}
+\begin{document}
+\maketitle
+\seriesnote
+
+\begin{abstract}
+Liquid argon and liquid xenon detectors depend on numbers that come from thermodynamics: how dense the liquid is, how far it is from boiling, how a trace of nitrogen or a dose of xenon changes the boiling and freezing points, and how far a scintillation photon travels before it scatters.
+This note explains how the \page{} page computes them.
+Pure-fluid properties come from reference Helmholtz-energy equations of state; mixtures use a multi-fluid extension of the same equations; phase equilibria that involve a mixture or a solid use a single solid--liquid--vapour equation of state; and the optical constants combine the Lorentz--Lorenz relation with measured dispersion, feeding the Einstein--Smoluchowski theory of Rayleigh scattering by density and concentration fluctuations.
+\end{abstract}
+
+\section{What the page computes, and why}
+A tonne-scale noble-liquid detector is a cryostat holding a liquid a few kelvin below its boiling point.
+The temperature and pressure set the density, and through it the target mass and the drift field's dielectric environment; the distance to the boiling point sets how easily bubbles form; and the dielectric response at the scintillation wavelength sets the refractive index, the photon group velocity (which matters for timing) and the Rayleigh scattering length (which matters for position reconstruction in anything larger than a metre).
+Impurities move all of these.
+A few parts per million of nitrogen quench the argon triplet state, and xenon added at the 10--1000\,ppm level shifts argon's 128\,nm light to 175\,nm; both also change the boiling and freezing points and the light scattering.
+
+\Cref{fig:pt} shows the pressure--temperature phase diagrams of the three fluids on the page.
+The page answers three kinds of question about any point on such a diagram, for any mixture of the three: which phase or phases are present and where the transitions are (\cref{sec:eos,sec:mix,sec:pe}); the thermodynamic properties of each phase (\cref{sec:eos,sec:mix}); and the optical properties (\cref{sec:optics,sec:rayleigh}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.8\textwidth]{fig/t_pt.pdf}
+\caption{Phase diagrams of argon, xenon and nitrogen as computed by the page: saturation (boiling) lines from the reference equations of state, melting lines from Tegeler \textit{et al.} (Ar), Span \textit{et al.} (N$_2$) and the Simon equation of Ferreira \& Lobo (Xe), and sublimation lines. Liquid argon detectors operate near 87\,K and 1\,bar, a few kelvin above the triple point; liquid xenon detectors near 170--180\,K and 1.5--2\,bar, ten to twenty kelvin above theirs.}
+\label{fig:pt}
+\end{figure}
+
+\section{Reference equations of state for pure fluids}\label{sec:eos}
+\subsection{The Helmholtz energy as a fundamental relation}
+Everything thermodynamic about a pure fluid follows from one function of two variables.
+Modern reference equations write the molar Helmholtz energy $a(T,\rho)$ in reduced form,
+\begin{equation}
+\frac{a(T,\rho)}{RT} = \alpha(\delta,\tau) = \alpha^0(\delta,\tau) + \alpha^r(\delta,\tau),\qquad \delta = \frac{\rho}{\rho_c},\quad \tau = \frac{T_c}{T},
+\end{equation}
+where $\alpha^0$ is the ideal-gas part (known from statistical mechanics: $\alpha^0 = \ln\delta + a_1 + a_2\tau + \tfrac32\ln\tau$ for a monatomic gas, plus vibrational Planck--Einstein terms for N$_2$) and $\alpha^r$ the residual part, fitted to data:
+\begin{equation}
+\alpha^r = \sum_k n_k \delta^{d_k}\tau^{t_k}\,e^{-\delta^{l_k}} + \sum_k n_k \delta^{d_k}\tau^{t_k} e^{-\eta_k(\delta-\epsilon_k)^2 - \beta_k(\tau-\gamma_k)^2}.
+\end{equation}
+The page uses the equations of Tegeler, Span \& Wagner (argon, 41 terms), Lemmon \& Span (xenon, 12 terms) and Span \textit{et al.} (nitrogen, 36 terms), with coefficients read from CoolProp's fluid files.
+These are the equations behind NIST REFPROP; within their ranges they reproduce the best density data to 0.02--0.2\%.
+
+Every property is a combination of derivatives.
+Writing $\alpha^r_\delta = \partial\alpha^r/\partial\delta$ and so on,
+\begin{align}
+p &= \rho R T\,(1 + \delta\alpha^r_\delta), &
+\left(\frac{\partial p}{\partial\rho}\right)_T &= RT\,(1 + 2\delta\alpha^r_\delta + \delta^2\alpha^r_{\delta\delta}), \\
+\frac{c_v}{R} &= -\tau^2(\alpha^0_{\tau\tau} + \alpha^r_{\tau\tau}), &
+\frac{c_p}{R} &= \frac{c_v}{R} + \frac{(1 + \delta\alpha^r_\delta - \delta\tau\alpha^r_{\delta\tau})^2}{1 + 2\delta\alpha^r_\delta + \delta^2\alpha^r_{\delta\delta}},
+\end{align}
+the isothermal compressibility is $\kappa_T = 1/[\rho\,(\partial p/\partial\rho)_T]$, the expansion coefficient $\beta = \kappa_T(\partial p/\partial T)_\rho$, the speed of sound $w^2 = (c_p/c_v)(\partial p/\partial\rho)_T/M$, and the Gibbs energy $g/RT = 1 + \alpha + \delta\alpha^r_\delta$.
+The page evaluates these analytically and checks them against CoolProp to round-off.
+
+\subsection{From $p$ and $T$ to a state}
+Experiments specify $T$ and $p$, not $\rho$, so the page solves $p(T,\rho) = p$.
+Below the critical point this has up to three roots: a dense liquid, a dilute vapour, and an unstable one in between with $(\partial p/\partial\rho)_T < 0$.
+The page scans $\ln\rho$, keeps the mechanically stable roots, and takes the liquid or the vapour root according to the phase; if asked for the stable state it takes the root with the lower Gibbs energy.
+The saturation line is where the two roots have equal pressure \emph{and} equal Gibbs energy (Maxwell's construction); the page solves those two equations by Newton's method starting from ancillary fits.
+
+\begin{keyidea}[Metastable states are physical]
+A liquid above its boiling point or a vapour below its dew point is a perfectly good state until something nucleates the other phase.
+The equation of state describes such states, and the page will return them when you ask for a liquid root above the boiling point (for example a superheated component in a mixture).
+The spinodal, where $(\partial p/\partial\rho)_T = 0$, is the limit; beyond it no root exists and the page says so.
+\end{keyidea}
+
+\Cref{fig:sat} shows the densities, compressibilities and Rayleigh lengths along the saturation lines.
+Two numbers worth remembering: liquid argon at its normal boiling point (87.30\,K) has $\rho = \SI{1.395}{g/cm^3}$ and $\kappa_T \approx \SI{2.1}{GPa^{-1}}$; at 87.0\,K and 1\,atm the page gives $\rho = \SI{1.3973}{g/cm^3}$.
+The compressibility diverges at the critical point as $\kappa_T \propto |T-T_c|^{-\gamma}$ with $\gamma \approx 1.24$, and with it the Rayleigh scattering (critical opalescence).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig/t_sat.pdf}
+\caption{Along the saturation lines: liquid (solid) and vapour (dotted) densities, liquid isothermal compressibility, and liquid Rayleigh scattering length at each fluid's characteristic wavelength. The scattering length falls by four orders of magnitude towards the critical point because density fluctuations grow with $\kappa_T$.}
+\label{fig:sat}
+\end{figure}
+
+\section{Mixtures in a single phase}\label{sec:mix}
+For mixtures the page uses the multi-fluid approximation of the GERG-2008 equation (Kunz \& Wagner): the residual Helmholtz energy is the mole-fraction-weighted sum of the pure-fluid residuals evaluated at the \emph{same} reduced variables,
+\begin{equation}
+\alpha^r(\delta,\tau,\bm{x}) = \sum_i x_i\,\alpha^r_i(\delta,\tau), \qquad \delta = \rho/\rho_r(\bm x), \quad \tau = T_r(\bm x)/T,
+\end{equation}
+with quadratic reducing functions
+\begin{align}
+T_r &= \sum_{i,j} x_i x_j\,\beta_{T,ij}\gamma_{T,ij}\frac{x_i+x_j}{\beta_{T,ij}^2x_i + x_j}\sqrt{T_{c,i}T_{c,j}},\\
+\frac{1}{\rho_r} &= \sum_{i,j} x_i x_j\,\beta_{v,ij}\gamma_{v,ij}\frac{x_i+x_j}{\beta_{v,ij}^2x_i + x_j}\,\frac18\Bigl(\rho_{c,i}^{-1/3} + \rho_{c,j}^{-1/3}\Bigr)^3 ,
+\end{align}
+and the ideal part $\sum_i x_i[\alpha^0_i(\rho/\rho_{c,i}, T_{c,i}/T) + \ln x_i]$.
+For argon--nitrogen the page uses the fitted parameters of the EOS-CG model of Gernert \& Span ($\gamma_T = 0.989$: the pair attracts about 1\% less than the geometric mean would say); for the pairs with xenon no fitted values exist and $\beta = \gamma = 1$.
+This is adequate for dilute mixtures, the common case in detectors, and for Ar--N$_2$ at any composition; it is only indicative for concentrated mixtures with xenon.
+Transport properties of mixtures are mole-fraction-weighted pure-fluid values at equal reduced density, a rough rule flagged on the page.
+
+\section{Phase equilibria}\label{sec:pe}
+\subsection{Equilibrium conditions}
+Two phases $\alpha$ and $\beta$ at the same $T$ and $p$ are in equilibrium when every component has the same chemical potential in both, or equivalently the same fugacity:
+\begin{equation}
+x_i^\alpha\,\varphi_i^\alpha(T,p,\bm x^\alpha) = x_i^\beta\,\varphi_i^\beta(T,p,\bm x^\beta),\qquad i = 1,\dots,N,
+\end{equation}
+where the fugacity coefficients follow from the residual Helmholtz energy $A^r$ of $n$ moles,
+\begin{equation}
+\ln\varphi_i = \frac{1}{RT}\left(\frac{\partial A^r}{\partial n_i}\right)_{T,V,n_{j\ne i}} - \ln Z .
+\end{equation}
+The \emph{bubble point} of a liquid of composition $\bm x$ is the temperature at which the first bubble of vapour, of composition $\bm y$, can coexist with it.
+Defining $K_i = \varphi_i^L(\bm x)/\varphi_i^V(\bm y)$, the conditions become $y_i = K_i x_i$ with $\sum_i K_i x_i = 1$, which the page solves by successive substitution for $\bm y$ inside a root search in $T$.
+Dew points, freezing points (liquidus), solidus and frost points are the same problem with other pairs of phases.
+Inside a two-phase region, the overall composition $\bm z$ splits into amounts $1-\beta$ and $\beta$ of the two phases with $x_i = z_i/[1+\beta(K_i-1)]$ and $y_i = K_ix_i$; the page solves the Rachford--Rice equation
+\begin{equation}
+\sum_i \frac{z_i(K_i-1)}{1+\beta(K_i-1)} = 0
+\end{equation}
+for $\beta$ and reports both phases.
+
+\subsection{One equation for solid, liquid and vapour}
+The reference equations of state describe only fluids.
+To place the solid phases on the same footing the page uses the solid--liquid--vapour equation of state of Yokozeki, as parameterised for these fluids by Campestrini \textit{et al.}:
+\begin{equation}
+p = \frac{RT}{v-b}\,\frac{v-d}{v-c} - \frac{a}{v^2},\qquad b < d < c .
+\label{eq:slv}
+\end{equation}
+It is a van der Waals equation with one extra factor.
+For $v > c$ the factor is positive and the equation behaves like a cubic equation of state with liquid and vapour roots.
+For $b < v < d$ the factor is again positive and there is a third, denser root: the solid.
+Between $d$ and $c$ the pressure is negative and no state exists, which is what separates the solid from the fluid.
+The temperature-dependent parameters are $a(T) = (RT_c)^2/p_c\,[a_0 + a_1 T_r\exp(-a_2T_r^n)]$ and $b(T) = v_c[b_0 + b_1\exp(-b_2T_r^m)]$, and mixtures use quadratic mixing rules with four binary parameters $k_{ij}, m_{ij}, n_{ij}, l_{ij}$ for $a$, $b$, $c$ and $d$.
+The residual Helmholtz energy, needed for the fugacities, follows by integrating \cref{eq:slv}:
+\begin{equation}
+\frac{a^r}{RT} = -A\ln\left|\frac{v-b}{v}\right| - B\ln\left|\frac{v-c}{v}\right| - \frac{a}{RTv},\qquad A = \frac{b-d}{b-c},\ B = \frac{c-d}{c-b},
+\end{equation}
+with absolute values continuing the expression onto the solid branch.
+
+Two practical points.
+First, the printed xenon parameters are internally inconsistent (they give $a(T_c) = 0.408$ rather than the tabulated $a_c = 0.419$\,L$^2$\,MPa\,mol$^{-2}$); the page rescales $a_0$ and $a_1$ to restore $a_c$, which also moves the predicted normal boiling point from 162.8\,K to 164.9\,K (reference: 165.05\,K).
+Second, the SLV equation is a cubic-like model and is off by up to a few kelvin for pure fluids, so the page \emph{anchors} each mixture transition temperature to the reference pure-fluid lines:
+\begin{equation}
+T_{\rm page}(\bm x, p) = T_{\rm SLV}(\bm x, p) + \sum_i x_i\bigl[T^{\rm ref}_i(p) - T^{\rm SLV}_i(p)\bigr],
+\end{equation}
+so that the mixture curves end exactly on the pure-fluid values.
+With this correction the bubble and dew points of Ar--N$_2$ agree with CoolProp's multi-fluid model (EOS-CG parameters) to within about 0.03\,K across the whole composition range at 1\,atm.
+
+\Cref{fig:tx} shows the resulting argon--nitrogen diagram at 1\,atm.
+The liquid lens between the bubble and dew curves is narrow because the two fluids have similar volatility; the solid--liquid lens is broad and has a minimum (an azeotrope) near 62.4\,K and 80\% nitrogen, as observed.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.72\textwidth]{fig/t_tx.pdf}
+\caption{Argon--nitrogen at 1\,atm from the page. V: vapour, L: liquid, S: solid solution. Between each pair of curves two phases coexist.}
+\label{fig:tx}
+\end{figure}
+
+\subsection{Dilute impurities}
+In the dilute limit the equations reduce to textbook results.
+For a solute at mole fraction $x_2 \ll 1$ with vapour--liquid distribution coefficient $K_2 = y_2/x_2$, the bubble point moves by
+\begin{equation}
+\Delta T_b \simeq -\frac{RT_b^2}{\Delta h_{\rm vap}}\,x_2\,(K_2-1),
+\end{equation}
+and the freezing point by $\Delta T_f \simeq -(RT_m^2/\Delta h_{\rm fus})\,x_2(1-K^S_2)$ with $K^S_2$ the solid--liquid distribution coefficient.
+For 10\,ppm of nitrogen in argon at 1\,atm the page finds $K_{\rm N_2} = 3.0$ (nitrogen is enriched in the vapour, which is why boil-off gas is a sensitive monitor) and a bubble-point shift of $-0.2$\,mK.
+Xenon is the opposite case: $K_{\rm Xe} \approx 4\times10^{-4}$, so xenon stays in the liquid, and a vapour sample under-represents it by three orders of magnitude.
+
+\begin{pitfall}[What the solid model leaves out]
+The SLV equation has one solid phase, a substitutional solid solution.
+It cannot describe partial immiscibility of the solids or a peritectic (Ar--N$_2$ has a small miscibility gap near 55--60\% N$_2$), and with the binary parameters of Campestrini \textit{et al.} the argon--xenon diagram it predicts is plausible but untested at most compositions.
+There are no binary parameters at all for N$_2$--Xe; the page uses zero and says so.
+Solid densities are SLV estimates scaled so that the SLV liquid matches the reference liquid at the triple point.
+\end{pitfall}
+
+\section{Refractive index and group velocity}\label{sec:optics}
+\subsection{Lorentz--Lorenz}
+In a dense isotropic medium the field acting on an atom is the applied field plus the field of its polarised neighbours.
+For a cubic or random arrangement this local-field correction gives the Lorentz--Lorenz (Clausius--Mossotti) relation
+\begin{equation}
+\frac{n^2-1}{n^2+2} = \frac{4\pi}{3}N\alpha(\lambda) \equiv \rho\,A(\lambda),
+\label{eq:ll}
+\end{equation}
+where $N$ is the number density, $\alpha$ the atomic polarisability (Gaussian units) and $A = (4\pi/3)N_A\alpha$ the molar refractivity.
+If $A$ does not depend on density, one measurement of $n$ at one density fixes $n$ at every density.
+This works remarkably well for the noble liquids: Sinnock \& Smith's argon data at 83.8--90\,K collapse onto a single $A(\lambda)$ to $10^{-4}$ in $n$, and the dilute-gas refractivity of argon is only about 1\% larger than the liquid one.
+For mixtures, the refractivities add: $(n^2-1)/(n^2+2) = \rho\sum_i x_i A_i$.
+
+The page takes $A_i(\lambda)$ from the dilute-gas dispersion (Bideau-Mehu \textit{et al.} for argon and xenon, Peck \& Khanna for nitrogen).
+For argon it interpolates linearly in density to a liquid-phase fit, following the DEAP-3600 optical model (arXiv:2312.07712): a Sellmeier form
+\begin{equation}
+n^2(\lambda) = a_0 + \frac{a_{\rm UV}\lambda^2}{\lambda^2-\lambda_{\rm UV}^2} + \frac{a_{\rm IR}\lambda^2}{\lambda^2-\lambda_{\rm IR}^2}
+\end{equation}
+at a reference density, constrained by the visible data and by $n(127\,{\rm nm}) = 1.364\pm0.005$, the value implied by the measured group velocity of argon scintillation light.
+\Cref{fig:disp} shows two versions: with the UV resonance fixed at the atomic line, $\lambda_{\rm UV} = 106.7$\,nm (the DEAP-3600 choice), the fit cannot follow the visible data and the VUV point at the same time (visible residuals $5\times10^{-4}$, five times the data errors); letting $\lambda_{\rm UV}$ float gives an effective pole near 87\,nm, close to the band gap of liquid argon, and fits both (residuals $2\times10^{-4}$).
+Between 118 and 300\,nm the two differ by up to 0.01 in $n$; this is the real uncertainty in the VUV refractive index of liquid argon.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig/t_disp.pdf}
+\caption{Liquid argon at 89\,K. Left: refractive index from the two dispersion models on the page, with the visible data of Sinnock \& Smith and the value inferred from the group velocity at 127\,nm. Right: group index $n - \lambda\,dn/d\lambda$; the dotted line is $c/v_g$ for the measured $v_g = 13.40\pm0.15$\,cm/ns.}
+\label{fig:disp}
+\end{figure}
+
+Liquid xenon uses the gas dispersion scaled by density, as in the lab's \code{fluorescence\_sim.C}; it gives $n(175\,{\rm nm}) = 1.71$ at 170\,K, at the upper end of measured values (1.6--1.7).
+Each dispersion formula has poles at the atomic resonances; below about 10\,nm above the lowest pole the page treats the component as absorbing and leaves it out of the optical values, with a warning.
+This is not an artefact: xenon's resonance lines at 129.6 and 147\,nm are exactly why xenon absorbs argon's 128\,nm light and re-emits it at 175\,nm.
+
+\subsection{Group velocity}
+Light pulses travel at the group velocity.
+With the medium's wave number $k = n(\omega)\,\omega/c$,
+\begin{equation}
+v_g = \left(\frac{\partial k}{\partial\omega}\right)^{-1} = \frac{c}{n + \omega\,dn/d\omega} = \frac{c}{n - \lambda\,dn/d\lambda},
+\end{equation}
+with $\lambda$ the vacuum wavelength.
+\begin{pitfall}[Do not expand the group index]
+One sometimes sees $v_g = (c/n)(1 + (\lambda/n)\,dn/d\lambda)$.
+That is the first-order expansion of the exact result in $\lambda n'/n$, which is fine in the visible but not in the VUV: in liquid argon at 128\,nm, $\lambda\,dn/d\lambda \approx -0.8$, so the expansion gives a group velocity about 40\% too low.
+The value $n(127\,{\rm nm}) = 1.364$ quoted from the DEAP-3600 optical model reproduces the measured 13.40\,cm/ns with the exact formula (the page gets 13.33\,cm/ns at 89\,K), though the expanded form appears in that paper's eq.~(2.2).
+\end{pitfall}
+
+\section{Rayleigh scattering}\label{sec:rayleigh}
+\subsection{Einstein--Smoluchowski}
+A perfectly uniform medium does not scatter light sideways: the waves from different volume elements cancel.
+Scattering comes from fluctuations of the dielectric constant $\varepsilon = n^2$ in volumes small compared with $\lambda$.
+A volume $V$ with excess dielectric constant $\delta\varepsilon$ radiates like a dipole $\delta\varepsilon\,V E/4\pi$; summing incoherently over volumes and integrating over angles gives the extinction coefficient
+\begin{equation}
+\frac{1}{L} = \frac{8\pi^3}{3\lambda^4}\,\langle\delta\varepsilon^2\rangle V .
+\end{equation}
+Density fluctuations at fixed composition have $\langle\delta\rho^2\rangle/\rho^2 = k_BT\kappa_T/V$, so
+\begin{equation}
+\frac{1}{L_\rho} = \frac{8\pi^3}{3\lambda^4}\,k_BT\,\kappa_T\left(\rho\frac{\partial\varepsilon}{\partial\rho}\right)^2_T F_K,\qquad \rho\frac{\partial\varepsilon}{\partial\rho} = \frac{(\varepsilon-1)(\varepsilon+2)}{3},
+\label{eq:es}
+\end{equation}
+the second form following from \cref{eq:ll}.
+$F_K$ is the King factor, $(6+3\rho_d)/(6-7\rho_d)$ with depolarisation ratio $\rho_d$: 1 for atoms, about 1.034 for N$_2$.
+A temperature-fluctuation term in $(\partial\varepsilon/\partial T)_\rho$ also exists but vanishes when $A$ is independent of temperature, as the argon data show it is.
+
+For liquid argon at 87\,K and 1\,atm the page finds $L = 107$\,cm at 128\,nm; at 89\,K (saturated) and 127\,nm, 93\,cm, in line with the DEAP-3600 model.
+For liquid xenon at 170\,K and 2\,bar, $L = 26$\,cm at 175\,nm.
+\Cref{fig:ray} shows the $\lambda^{-4}$ law, steepened in the VUV by the rise of $n$ towards the resonances.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.75\textwidth]{fig/t_ray.pdf}
+\caption{Rayleigh scattering lengths of the three liquids versus wavelength (density fluctuations only).}
+\label{fig:ray}
+\end{figure}
+
+\subsection{Concentration fluctuations}
+In a mixture the composition also fluctuates, and a region richer in a more polarisable species scatters.
+Treating the independent mole fractions as fluctuating variables at fixed $T$ and $p$, thermodynamic fluctuation theory gives $\langle\delta x_i\delta x_j\rangle = RT\,(G^{-1})_{ij}/N$ in terms of the Hessian $G_{ij} = \partial^2 g/\partial x_i\partial x_j$ of the molar Gibbs energy, so
+\begin{equation}
+\frac{1}{L_x} = \frac{8\pi^3}{3\lambda^4}\,\frac{1}{\rho_N}\sum_{ij}\left(\frac{\partial\varepsilon}{\partial x_i}\right)_{T,p}\!\left(\frac{\partial\varepsilon}{\partial x_j}\right)_{T,p} RT\,(G^{-1})_{ij}.
+\end{equation}
+For an ideal binary solution $RT\,G^{-1} = x(1-x)$ and the term grows linearly with the dopant fraction.
+The page evaluates $G$ from the multi-fluid model and $\partial\varepsilon/\partial x$ at constant $T$ and $p$ (so it includes the change in density with composition).
+\Cref{fig:conc} shows that nitrogen, whose polarisability is close to argon's, never matters, while xenon, three times more polarisable, adds scattering comparable to the density term at the 10\% level (at 400\,nm, where xenon is transparent).
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.72\textwidth]{fig/t_conc.pdf}
+\caption{Scattering length at 400\,nm in liquid argon at 87\,K with nitrogen or xenon added: the concentration-fluctuation term alone (solid), the total (dashed), and the density term of pure argon (dotted).}
+\label{fig:conc}
+\end{figure}
+
+\section{Limits of the page}
+\begin{itemize}[nosep]
+\item Pure-fluid thermodynamics: reference quality inside the range of each equation; extrapolations below the triple point or to metastable states carry no stated uncertainty.
+\item Mixture thermodynamics: good for Ar--N$_2$ and for dilute mixtures; indicative for concentrated xenon mixtures.
+\item Phase equilibria with solids, and all mixture equilibria: SLV model, typically good to tenths of a kelvin for Ar--N$_2$, less certain for xenon; no partial solid immiscibility; no mixture critical points (the bubble and dew curves simply stop).
+\item Optics: VUV refractive indices rest on very few measurements; the liquid-xenon index uses density-scaled gas dispersion; absorption by impurities (O$_2$, H$_2$O, xenon in argon below 150\,nm) is not modelled.
+\end{itemize}
+
+\section*{Exercises}
+\begin{exercise}[A]
+Show from \cref{eq:ll} that $\rho\,\partial\varepsilon/\partial\rho = (\varepsilon-1)(\varepsilon+2)/3$ when $A$ is independent of density. Then show that for a dilute ideal gas \cref{eq:es} reduces to Rayleigh's $1/L = 32\pi^3(n-1)^2/(3\lambda^4N)$, and estimate the scattering length of argon gas at STP at 589\,nm. Check your answer with the page.
+\end{exercise}
+\begin{exercise}[A]
+Derive the dilute-limit bubble-point shift $\Delta T_b \simeq -(RT_b^2/\Delta h_{\rm vap})\,x_2(K_2-1)$ from the condition $\sum_i K_ix_i = 1$ and the Clausius--Clapeyron equation. Evaluate it for 10\,ppm of N$_2$ in argon using $K_{\rm N_2} = 3.0$ and compare with the page. Do the same for the freezing point using $\Delta h_{\rm fus} = 1.18$\,kJ/mol and $K^S_{\rm N_2} = 0.18$; the page gives $-0.29$\,mK. Where does the difference come from?
+\end{exercise}
+\begin{exercise}[A]
+Use the Gibbs phase rule to explain why, at fixed pressure, three-phase equilibrium in a binary mixture occurs at a single temperature (the horizontal steps in the temperature--composition diagram), and why the azeotrope in \cref{fig:tx} is a point where the two curves touch with zero slope.
+\end{exercise}
+\begin{exercise}[P]
+Download the saturated-liquid Rayleigh length of argon versus temperature from the page and fit $L \propto (T_c - T)^{\gamma'}$ close to the critical point. Compare $\gamma'$ with the critical exponent $\gamma \approx 1.24$ of $\kappa_T$. Why does the reference equation of state, an analytic function, reproduce a non-analytic divergence only approximately?
+\end{exercise}
+\begin{exercise}[P]
+Write a bubble-point solver for Ar--N$_2$ using Raoult's law ($K_i = p_i^{\rm sat}(T)/p$) with the pure-fluid vapour pressures from the page, and compare with the page's curve in \cref{fig:tx}. How large are the deviations from ideality, and in which direction?
+\end{exercise}
+\begin{exercise}[P]
+The two argon dispersion models agree at 127\,nm and in the visible. Compute the Rayleigh length and group velocity of 128\,nm light with each, at 87\,K, and propagate the $\pm0.005$ uncertainty in $n(127\,{\rm nm})$ to both. Which matters more for a 3\,m detector: the model choice or the measurement error?
+\end{exercise}
+\begin{exercise}[R]
+A detector is filled with liquid argon containing 100\,ppm of xenon. Using the page, estimate the xenon fraction in the boil-off gas, the change in the freezing point, and the effect on the Rayleigh length of 175\,nm light. What other effects, not on the page, determine whether the xenon stays in solution and how far 128\,nm light travels before being absorbed?
+\end{exercise}
+
+\section*{References}
+\small
+\begin{itemize}[nosep,leftmargin=*]
+\item Ch.~Tegeler, R.~Span, W.~Wagner, J. Phys. Chem. Ref. Data 28 (1999) 779 (argon).
+\item E.~W.~Lemmon, R.~Span, J. Chem. Eng. Data 51 (2006) 785 (xenon).
+\item R.~Span \textit{et al.}, J. Phys. Chem. Ref. Data 29 (2000) 1361 (nitrogen).
+\item O.~Kunz, W.~Wagner, J. Chem. Eng. Data 57 (2012) 3032 (GERG-2008 mixture model).
+\item J.~Gernert, R.~Span, J. Chem. Thermodyn. 93 (2016) 274 (EOS-CG; Ar--N$_2$ reducing parameters).
+\item E.~W.~Lemmon, R.~T~Jacobsen, Int. J. Thermophys. 25 (2004) 21 (viscosity and thermal conductivity of argon); D.~Velliadou \textit{et al.}, Int. J. Thermophys. 42 (2021) 74 (xenon viscosity); M.~L.~Huber, R.~A.~Perkins, E.~W.~Lemmon, Int. J. Thermophys. 45 (2024) 146 (nitrogen viscosity); thermal conductivities of xenon and nitrogen as implemented in CoolProp.
+\item M.~Campestrini, P.~Stringari, P.~Arpentinier, Fluid Phase Equilib. 379 (2014) 139; A.~Yokozeki, Int. J. Thermophys. 24 (2003) 589 (SLV equation of state).
+\item A.~G.~M.~Ferreira, L.~Q.~Lobo, J. Chem. Thermodyn. 40 (2008) 618 (melting curves of Xe, Kr, Ar).
+\item A.~Bideau-Mehu \textit{et al.}, J. Quant. Spectrosc. Radiat. Transfer 25 (1981) 395; E.~R.~Peck, B.~N.~Khanna, J. Opt. Soc. Am. 56 (1966) 1059 (gas dispersion).
+\item A.~C.~Sinnock, B.~L.~Smith, Phys. Rev. 181 (1969) 1297 (refractive index of liquid argon).
+\item M.~Babicz \textit{et al.}, JINST 15 (2020) P09009 (group velocity of LAr scintillation light).
+\item S.~Westerdale \textit{et al.} (DEAP-3600), arXiv:2312.07712 (LAr optical model).
+\item I.~H.~Bell \textit{et al.}, Ind. Eng. Chem. Res. 53 (2014) 2498 (CoolProp).
+\item A.~Mulero, I.~Cachadi\~na, M.~I.~Parra, J. Phys. Chem. Ref. Data 41 (2012) 043105 (surface tension).
+\end{itemize}
+\end{document}
