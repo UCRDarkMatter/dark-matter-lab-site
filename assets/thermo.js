@@ -23,14 +23,23 @@
   }
 
   /* ---------------------------------------------------------------- units */
-  var PU = { bar: 1e5, atm: 101325, kPa: 1e3, MPa: 1e6, psia: 6894.757293, Torr: 133.322368 };
+  // gauge units are relative to standard atmospheric pressure (101.325 kPa); plots with a log pressure axis use the matching
+  // absolute unit (bar, psia, kPa), since gauge pressures can be negative
+  var ATM = 101325;
+  var PU = { bar: 1e5, atm: 101325, kPa: 1e3, MPa: 1e6, psia: 6894.757293, Torr: 133.322368, barg: 1e5, psig: 6894.757293, kPag: 1e3 };
+  var GAUGE = { barg: 'bar', psig: 'psia', kPag: 'kPa' };
   function pUnit() { return $('#t-Pu').value; }
-  function toPa(v) { return v * PU[pUnit()]; }
-  function fromPa(v) { return v / PU[pUnit()]; }
+  function pLabel(u) { return u === 'kPag' ? 'kPa(g)' : u; }
+  function off(u) { return GAUGE[u] ? ATM : 0; }
+  function toPa(v) { var u = pUnit(); return v * PU[u] + off(u); }
+  function fromPa(v) { var u = pUnit(); return (v - off(u)) / PU[u]; }
+  function pUnitA() { var u = pUnit(); return GAUGE[u] || u; }          // absolute unit for plot axes
+  function toPaA(v) { return v * PU[pUnitA()]; }
+  function fromPaA(v) { return v / PU[pUnitA()]; }
   function tUnit() { return $('#t-Tu').value; }
   function toK(v) { return tUnit() === 'C' ? v + 273.15 : v; }
   function fromK(v) { return tUnit() === 'C' ? v - 273.15 : v; }
-  function pStr(pa) { return fmt(fromPa(pa), 5) + ' ' + pUnit(); }
+  function pStr(pa) { return fmt(fromPa(pa), 5) + ' ' + pLabel(pUnit()); }
   function tStr(K) { return tUnit() === 'C' ? fmt(K - 273.15, 5) + ' °C' : fmt(K, 5) + ' K'; }
   function amount(s) {
     s = String(s || '').trim().toLowerCase().replace(/\s+/g, '');
@@ -364,7 +373,7 @@
       var pad = 0.02 * (hi - lo);
       return [+fromK(lo + pad * 0.05).toFixed(2), +fromK(hi).toFixed(2)];
     }
-    if (ax === 'P') return [+fromPa(1e4).toPrecision(3), +fromPa(1e7).toPrecision(3)];
+    if (ax === 'P') return [+fromPaA(1e4).toPrecision(3), +fromPaA(1e7).toPrecision(3)];
     if (ax === 'lam') { var m = 0; C.forEach(function (c, i) { if (x[i] > 0) m = Math.max(m, P.lamMin(c)); }); return [Math.ceil(m), 700]; }
     return [1e-7, 0.1];
   }
@@ -381,7 +390,7 @@
     if (ax === 'x' && !(base[0] + base[1] + base[2] > 0)) { base = [0, 0, 0]; base[dop === 'Ar' ? 2 : 0] = 1; }
     var bs = base[0] + base[1] + base[2]; base = base.map(function (v) { return v / bs; });
     xlab = ax === 'T' ? 'Temperature (' + (tUnit() === 'C' ? '°C' : 'K') + ') at ' + pStr(S.p) :
-           ax === 'P' ? 'Pressure (' + pUnit() + ') at ' + tStr(S.T) :
+           ax === 'P' ? 'Pressure (' + pUnitA() + ') at ' + tStr(S.T) :
            ax === 'lam' ? 'Wavelength (nm)' : 'Mole fraction of ' + NAME[dop].toLowerCase() + ' in ' + (base.filter(function (v) { return v > 0; }).length === 1 ? NAME[C[base.indexOf(1)]].toLowerCase() : compStr(base));
     var ps = S.ps;
     if (ax === 'T') {
@@ -414,7 +423,7 @@
               else ph = (ps.frost || ps.dew) && T > (ps.frost || ps.dew).T ? 'vap' : null;
             }
           } else if (ax === 'P') {
-            p = toPa(g);
+            p = toPaA(g);
             ph = ncomp === 1 ? classifyPure(C[x.indexOf(1)], T, p) : classifyMix(P.phaseState(T, p, x));
           } else if (ax === 'lam') {
             if (lamCol && lamCol.st) {
@@ -433,7 +442,7 @@
       if (k < N) { $('#t-status').textContent = 'Computing… ' + Math.round(100 * k / N) + '%'; setTimeout(step, 0); return; }
       $('#t-status').textContent = ys.some(isFinite) ? '' : 'No single-phase fluid states in this range.';
       S.curve = { ax: ax, xlab: xlab, ylab: prop.lab + (prop.unit ? ' (' + prop.unit + ')' : ''), x: grid, y: ys, ph: phs, prop: prop };
-      var cur = ax === 'T' ? fromK(S.T) : ax === 'P' ? fromPa(S.p) : ax === 'lam' ? lam : S.x[di];
+      var cur = ax === 'T' ? fromK(S.T) : ax === 'P' ? fromPaA(S.p) : ax === 'lam' ? lam : S.x[di];
       var curY = NaN;
       var col0 = S.cols.filter(function (c) { return c.st && !c.st.solid; })[0];
       if (col0 && S.cols.length === 1) { try { curY = prop.f(col0.st, ax === 'lam' ? col0.opt : col0.opt, col0.tr); } catch (e) { } }
@@ -458,7 +467,7 @@
     $('#t-pair-wrap').hidden = mode !== 'tx';
     $('#t-pdP0-l').firstChild.textContent = mode === 'tx' ? 'x min ' : 'p min ';
     $('#t-pdP1-l').firstChild.textContent = mode === 'tx' ? 'x max ' : 'p max ';
-    $('#t-pd-note').textContent = mode === 'tx' ? 'x is the mole fraction of the second species of the pair. Leave blank for 0 to 1; a range spanning more than two decades is drawn on a log axis.' : 'Pressures in the unit chosen above. Leave blank for automatic ranges.';
+    $('#t-pd-note').textContent = mode === 'tx' ? 'x is the mole fraction of the second species of the pair. Leave blank for 0 to 1; a range spanning more than two decades is drawn on a log axis.' : (GAUGE[pUnit()] ? 'Absolute pressures in ' + pUnitA() + ' (the log axis cannot show gauge pressures).' : 'Pressures in the unit chosen above.') + ' Leave blank for automatic ranges.';
     if (mode === 'pt') drawPT(); else drawTX();
   }
   function drawPT() {
@@ -467,28 +476,28 @@
     comps.forEach(function (c) { var f = P.fluids()[c]; Tlo = Math.min(Tlo, 0.6 * f.Tt); Thi = Math.max(Thi, 1.15 * f.Tc); pmax = Math.max(pmax, 3 * f.pc); });
     var T0 = rangeVal('#t-pdT0'), T1 = rangeVal('#t-pdT1'), p0 = rangeVal('#t-pdP0'), p1 = rangeVal('#t-pdP1');
     var series = [], points = [], labels = [], csv = [];
-    var PMX = p1 != null ? toPa(p1) : pmax;
+    var PMX = p1 != null ? toPaA(p1) : pmax;
     comps.forEach(function (c) {
       var k = C.indexOf(c), cv = P.ptCurves(c, Math.max(PMX, 1e6)), f = P.fluids()[c];
       var cs = function (o) { return o.T.map(fromK); }, ps = function (o) { return o.p.map(fromPa); };
       series.push({ name: NAME[c] + ': boiling', x: cs(cv.sat), y: ps(cv.sat), color: color(k) });
       series.push({ name: NAME[c] + ': melting', x: cs(cv.melt), y: ps(cv.melt), color: color(k), dash: [7, 4] });
       series.push({ name: NAME[c] + ': sublimation', x: cs(cv.sub), y: ps(cv.sub), color: color(k), dash: [2, 3] });
-      points.push({ x: fromK(f.Tt), y: fromPa(f.pt), color: color(k), r: 4, label: comps.length === 1 ? 'triple point' : '', anchor: 'left', below: true });
-      points.push({ x: fromK(f.Tc), y: fromPa(f.pc), color: color(k), r: 4, label: comps.length === 1 ? 'critical point' : '', below: true });
+      points.push({ x: fromK(f.Tt), y: fromPaA(f.pt), color: color(k), r: 4, label: comps.length === 1 ? 'triple point' : '', anchor: 'left', below: true });
+      points.push({ x: fromK(f.Tc), y: fromPaA(f.pc), color: color(k), r: 4, label: comps.length === 1 ? 'critical point' : '', below: true });
       [['boiling', cv.sat], ['melting', cv.melt], ['sublimation', cv.sub]].forEach(function (q) { q[1].T.forEach(function (t, i) { csv.push([NAME[c] + ' ' + q[0], t, q[1].p[i]]); }); });
       if (comps.length === 1) {
         var Tm = 0.5 * (f.Tt + f.Tc), sm = P.satT(c, Tm);
-        labels.push({ x: fromK(Tm), y: fromPa(sm.p * 6), text: 'liquid' });
-        labels.push({ x: fromK(Tm + 0.1 * (f.Tc - f.Tt)), y: fromPa(sm.p / 8), text: 'vapour' });
-        labels.push({ x: fromK(f.Tt * 0.85), y: fromPa(f.pt * 20), text: 'solid' });
-        labels.push({ x: fromK(f.Tc * 1.07), y: fromPa(f.pc * 1.6), text: 'supercritical' });
+        labels.push({ x: fromK(Tm), y: fromPaA(sm.p * 6), text: 'liquid' });
+        labels.push({ x: fromK(Tm + 0.1 * (f.Tc - f.Tt)), y: fromPaA(sm.p / 8), text: 'vapour' });
+        labels.push({ x: fromK(f.Tt * 0.85), y: fromPaA(f.pt * 20), text: 'solid' });
+        labels.push({ x: fromK(f.Tc * 1.07), y: fromPaA(f.pc * 1.6), text: 'supercritical' });
       }
     });
-    points.push({ x: fromK(S.T), y: fromPa(S.p), label: 'this state', r: 5.5 });
+    points.push({ x: fromK(S.T), y: fromPaA(S.p), label: 'this state', r: 5.5 });
     var cfg = {
-      series: series, points: points, labels: labels, xlab: 'Temperature (' + (tUnit() === 'C' ? '°C' : 'K') + ')', ylab: 'Pressure (' + pUnit() + ')', logy: true,
-      xmin: T0 != null ? T0 : fromK(Tlo), xmax: T1 != null ? T1 : fromK(Thi), ymin: p0 != null ? p0 : fromPa(50), ymax: p1 != null ? p1 : fromPa(pmax),
+      series: series, points: points, labels: labels, xlab: 'Temperature (' + (tUnit() === 'C' ? '°C' : 'K') + ')', ylab: 'Pressure (' + pUnitA() + ')', logy: true,
+      xmin: T0 != null ? T0 : fromK(Tlo), xmax: T1 != null ? T1 : fromK(Thi), ymin: p0 != null ? p0 : fromPaA(50), ymax: p1 != null ? p1 : fromPaA(pmax),
       legend: $('#t-pdlegend'), xname: 'T', hoverX: true, alwaysLegend: true
     };
     S.pdcsv = { header: ['curve', 'T (K)', 'p (Pa)'], rows: csv };
@@ -504,9 +513,9 @@
     function finish() {
       var bx = [], by = [], dx = [], dy = [], lx = [], ly = [];
       pg.forEach(function (p, i) {
-        if (res.b[i] != null) { bx.push(fromK(res.b[i])); by.push(fromPa(p)); csv.push(['mixture bubble', res.b[i], p]); }
-        if (res.d[i] != null) { dx.push(fromK(res.d[i])); dy.push(fromPa(p)); csv.push(['mixture dew', res.d[i], p]); }
-        if (res.l[i] != null) { lx.push(fromK(res.l[i])); ly.push(fromPa(p)); csv.push(['mixture freezing', res.l[i], p]); }
+        if (res.b[i] != null) { bx.push(fromK(res.b[i])); by.push(fromPaA(p)); csv.push(['mixture bubble', res.b[i], p]); }
+        if (res.d[i] != null) { dx.push(fromK(res.d[i])); dy.push(fromPaA(p)); csv.push(['mixture dew', res.d[i], p]); }
+        if (res.l[i] != null) { lx.push(fromK(res.l[i])); ly.push(fromPaA(p)); csv.push(['mixture freezing', res.l[i], p]); }
       });
       cfg.series = series.concat([{ name: 'This mixture: bubble', x: bx, y: by, color: color(3), width: 2.5 }, { name: 'This mixture: dew', x: dx, y: dy, color: color(4), width: 2.5 },
         { name: 'This mixture: freezing', x: lx, y: ly, color: color(6), width: 2, dash: [6, 3] }]);
@@ -597,7 +606,7 @@
     $('#t-Tu').addEventListener('change', function () { var v = parseFloat($('#t-T').value); if (isFinite(v)) $('#t-T').value = +(this.value === 'C' ? v - 273.15 : v + 273.15).toFixed(4); $('#t-x0').value = ''; $('#t-x1').value = ''; run(); });
     var lastPu = pUnit();
     $('#t-Pu').addEventListener('change', function () {
-      var v = parseFloat($('#t-P').value); if (isFinite(v)) $('#t-P').value = +(v * PU[lastPu] / PU[this.value]).toPrecision(6);
+      var v = parseFloat($('#t-P').value); if (isFinite(v)) $('#t-P').value = +((v * PU[lastPu] + off(lastPu) - off(this.value)) / PU[this.value]).toPrecision(6);
       ['#t-pdP0', '#t-pdP1'].forEach(function (s) { if (pdMode() === 'pt') $(s).value = ''; });
       lastPu = this.value; $('#t-x0').value = ''; $('#t-x1').value = ''; run();
     });
@@ -615,7 +624,7 @@
       var q = PRESETS[this.value]; if (!q) return;
       ['Ar', 'Xe', 'N2'].forEach(function (c, i) { $('#t-x' + c).value = q.x[i]; });
       document.querySelector('input[name="t-basis"][value="mole"]').checked = true;
-      $('#t-T').value = +fromK(q.T).toFixed(3); $('#t-P').value = +(q.P * 1e5 / PU[pUnit()]).toPrecision(6);
+      $('#t-T').value = +fromK(q.T).toFixed(3); $('#t-P').value = +fromPa(q.P * 1e5).toPrecision(6);
       $('#t-lam').value = this.value === 'Xe' ? 175 : this.value === 'N2' || this.value === 'GAr' ? 589.3 : 128;
       $('#t-x0').value = ''; $('#t-x1').value = ''; this.value = ''; run();
     });
