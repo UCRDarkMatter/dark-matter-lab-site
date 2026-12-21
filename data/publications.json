@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T16:09:04Z",
+ "generated": "2026-12-21T20:14:45Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -3132,7 +3132,7 @@
    "doi": "10.1103/PhysRevC.92.015807",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 76
+   "citations": 77
   },
   {
    "id": "1412.2969",
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7689
+ "total_citations": 7690
 }
