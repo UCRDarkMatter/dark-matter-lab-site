@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T20:14:45Z",
+ "generated": "2026-12-22T17:58:35Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -501,7 +501,7 @@
    "doi": "10.1103/nm5s-4cnw",
    "comment": "",
    "category": "hep-ex",
-   "citations": 7,
+   "citations": 8,
    "collaboration": "DUNE"
   },
   {
@@ -1242,7 +1242,7 @@
    "doi": "10.1038/s42005-024-01896-z",
    "comment": "13 pages, 4 figures, supplementary material (4 figures)",
    "category": "hep-ex",
-   "citations": 50,
+   "citations": 51,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -1677,7 +1677,7 @@
    "doi": "10.3389/fdest.2024.1480975",
    "comment": "28 Pages, 4 Tables, 7 Figures, 21 Equations, and 131 References",
    "category": "hep-ex",
-   "citations": 71
+   "citations": 73
   },
   {
    "id": "2209.07426",
@@ -1809,7 +1809,7 @@
    "doi": "10.1103/PhysRevLett.130.101001",
    "comment": "7 pages, 3 figures",
    "category": "hep-ex",
-   "citations": 154,
+   "citations": 155,
    "collaboration": "DarkSide"
   },
   {
@@ -2067,7 +2067,7 @@
    "doi": "10.1088/1361-6471/ad307f",
    "comment": "Contribution to Snowmass 2021 by the NF02 Topical Group (Understanding Experimental Neutrino Anomalies). Published in J. Phys. G as a Major Report",
    "category": "hep-ex",
-   "citations": 167
+   "citations": 168
   },
   {
    "id": "2203.06508",
@@ -2252,7 +2252,7 @@
    "doi": "10.1140/epjc/s10052-021-09655-y",
    "comment": "20 pages, 8 figures, 4 tables, version 2 to match publication. Version 3 to reflect erratum regarding Section 2.2.1",
    "category": "hep-ex",
-   "citations": 368
+   "citations": 369
   },
   {
    "id": "2103.12202",
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7690
+ "total_citations": 7697
 }
