@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T17:58:35Z",
+ "generated": "2026-12-23T17:58:37Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -474,7 +474,7 @@
    "doi": "10.1103/x3vt-q676",
    "comment": "10 pages, 8 figures, 1 table",
    "category": "hep-ex",
-   "citations": 14,
+   "citations": 15,
    "collaboration": "DarkSide-50, DarkSide-20k"
   },
   {
@@ -1215,7 +1215,7 @@
    "doi": "10.1103/PhysRevD.111.092006",
    "comment": "26 pages, 17 figures",
    "category": "hep-ex",
-   "citations": 34,
+   "citations": 35,
    "collaboration": "DUNE"
   },
   {
@@ -1607,7 +1607,7 @@
    "doi": "10.1140/epjc/s10052-023-11410-4",
    "comment": "24 pages, 12 figures, 1 table",
    "category": "hep-ex",
-   "citations": 40,
+   "citations": 41,
    "collaboration": "DarkSide-50"
   },
   {
@@ -1809,7 +1809,7 @@
    "doi": "10.1103/PhysRevLett.130.101001",
    "comment": "7 pages, 3 figures",
    "category": "hep-ex",
-   "citations": 155,
+   "citations": 156,
    "collaboration": "DarkSide"
   },
   {
@@ -1836,7 +1836,7 @@
    "doi": "10.1103/PhysRevD.107.063001",
    "comment": "11 pages, 12 figures",
    "category": "hep-ex",
-   "citations": 249,
+   "citations": 251,
    "collaboration": "DarkSide-50"
   },
   {
@@ -1964,7 +1964,7 @@
    "doi": "",
    "comment": "Contribution to Snowmass 2021. v2: includes endorsers and minor changes",
    "category": "hep-ph",
-   "citations": 208
+   "citations": 209
   },
   {
    "id": "2203.08084",
@@ -1990,7 +1990,7 @@
    "doi": "",
    "comment": "contribution to Snowmass 2021",
    "category": "hep-ex",
-   "citations": 142
+   "citations": 143
   },
   {
    "id": "2203.07700",
@@ -2067,7 +2067,7 @@
    "doi": "10.1088/1361-6471/ad307f",
    "comment": "Contribution to Snowmass 2021 by the NF02 Topical Group (Understanding Experimental Neutrino Anomalies). Published in J. Phys. G as a Major Report",
    "category": "hep-ex",
-   "citations": 168
+   "citations": 169
   },
   {
    "id": "2203.06508",
@@ -2252,7 +2252,7 @@
    "doi": "10.1140/epjc/s10052-021-09655-y",
    "comment": "20 pages, 8 figures, 4 tables, version 2 to match publication. Version 3 to reflect erratum regarding Section 2.2.1",
    "category": "hep-ex",
-   "citations": 369
+   "citations": 370
   },
   {
    "id": "2103.12202",
@@ -2674,7 +2674,7 @@
    "doi": "10.1103/PhysRevLett.121.081307",
    "comment": "9 pages, 8 figures; submission accepted by journal",
    "category": "astro-ph.HE",
-   "citations": 712,
+   "citations": 713,
    "collaboration": "DarkSide"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7697
+ "total_citations": 7708
 }
