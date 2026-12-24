@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23T17:58:37Z",
+ "generated": "2026-12-24T17:44:16Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -1677,7 +1677,7 @@
    "doi": "10.3389/fdest.2024.1480975",
    "comment": "28 Pages, 4 Tables, 7 Figures, 21 Equations, and 131 References",
    "category": "hep-ex",
-   "citations": 73
+   "citations": 74
   },
   {
    "id": "2209.07426",
@@ -1782,7 +1782,7 @@
    "doi": "10.1103/PhysRevLett.130.101002",
    "comment": "6 pages, 2 figures",
    "category": "hep-ex",
-   "citations": 171,
+   "citations": 172,
    "collaboration": "DarkSide"
   },
   {
@@ -1809,7 +1809,7 @@
    "doi": "10.1103/PhysRevLett.130.101001",
    "comment": "7 pages, 3 figures",
    "category": "hep-ex",
-   "citations": 156,
+   "citations": 157,
    "collaboration": "DarkSide"
   },
   {
@@ -2067,7 +2067,7 @@
    "doi": "10.1088/1361-6471/ad307f",
    "comment": "Contribution to Snowmass 2021 by the NF02 Topical Group (Understanding Experimental Neutrino Anomalies). Published in J. Phys. G as a Major Report",
    "category": "hep-ex",
-   "citations": 169
+   "citations": 170
   },
   {
    "id": "2203.06508",
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7708
+ "total_citations": 7712
 }
