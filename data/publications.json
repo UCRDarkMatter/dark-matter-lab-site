@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-28T21:29:56Z",
+ "generated": "2026-12-29T18:50:02Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -1809,7 +1809,7 @@
    "doi": "10.1103/PhysRevLett.130.101001",
    "comment": "7 pages, 3 figures",
    "category": "hep-ex",
-   "citations": 157,
+   "citations": 158,
    "collaboration": "DarkSide"
   },
   {
@@ -2252,7 +2252,7 @@
    "doi": "10.1140/epjc/s10052-021-09655-y",
    "comment": "20 pages, 8 figures, 4 tables, version 2 to match publication. Version 3 to reflect erratum regarding Section 2.2.1",
    "category": "hep-ex",
-   "citations": 370
+   "citations": 371
   },
   {
    "id": "2103.12202",
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7712
+ "total_citations": 7714
 }
