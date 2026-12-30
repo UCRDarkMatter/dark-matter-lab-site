@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T18:50:02Z",
+ "generated": "2026-12-30T23:17:05Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -313,7 +313,7 @@
    "doi": "",
    "comment": "16 pages, 9 figures",
    "category": "hep-ex",
-   "citations": 5,
+   "citations": 6,
    "collaboration": "DEAP"
   },
   {
@@ -1242,7 +1242,7 @@
    "doi": "10.1038/s42005-024-01896-z",
    "comment": "13 pages, 4 figures, supplementary material (4 figures)",
    "category": "hep-ex",
-   "citations": 51,
+   "citations": 53,
    "collaboration": "DarkSide-20k"
   },
   {
@@ -1809,7 +1809,7 @@
    "doi": "10.1103/PhysRevLett.130.101001",
    "comment": "7 pages, 3 figures",
    "category": "hep-ex",
-   "citations": 158,
+   "citations": 159,
    "collaboration": "DarkSide"
   },
   {
@@ -1836,7 +1836,7 @@
    "doi": "10.1103/PhysRevD.107.063001",
    "comment": "11 pages, 12 figures",
    "category": "hep-ex",
-   "citations": 251,
+   "citations": 250,
    "collaboration": "DarkSide-50"
   },
   {
@@ -3185,7 +3185,7 @@
    "doi": "10.1016/j.physletb.2015.03.012",
    "comment": "26 pages, 7 figures; updated figures and references, notably Fig. 7 has updated CDMSII curve; fixed typos; clarified some language and figures; updated references",
    "category": "astro-ph.CO",
-   "citations": 429,
+   "citations": 430,
    "collaboration": "DarkSide"
   },
   {
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7714
+ "total_citations": 7718
 }
