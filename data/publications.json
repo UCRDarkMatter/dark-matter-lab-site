@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T23:17:05Z",
+ "generated": "2026-12-31T18:44:42Z",
  "query": "au:Westerdale",
  "papers": [
   {
@@ -1141,7 +1141,7 @@
    "doi": "10.1088/1748-0221/19/12/P12005",
    "comment": "",
    "category": "physics.ins-det",
-   "citations": 81,
+   "citations": 82,
    "collaboration": "DUNE"
   },
   {
@@ -1215,7 +1215,7 @@
    "doi": "10.1103/PhysRevD.111.092006",
    "comment": "26 pages, 17 figures",
    "category": "hep-ex",
-   "citations": 35,
+   "citations": 36,
    "collaboration": "DUNE"
   },
   {
@@ -2252,7 +2252,7 @@
    "doi": "10.1140/epjc/s10052-021-09655-y",
    "comment": "20 pages, 8 figures, 4 tables, version 2 to match publication. Version 3 to reflect erratum regarding Section 2.2.1",
    "category": "hep-ex",
-   "citations": 371
+   "citations": 372
   },
   {
    "id": "2103.12202",
@@ -3290,5 +3290,5 @@
    "citations": 23
   }
  ],
- "total_citations": 7718
+ "total_citations": 7721
 }
